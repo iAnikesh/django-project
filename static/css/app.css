@@ -1,0 +1,133 @@
+:root {
+  --hms-brand: #133b5c;
+  --hms-accent: #1d5c8b;
+  --hms-surface: #f7f9fc;
+  --hms-border: #d7e0ea;
+  --hms-focus: #0b57d0;
+  --hms-error: #b3261e;
+  --hms-success: #188038;
+}
+
+body {
+  background-color: var(--hms-surface);
+  color: #1f2933;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.5;
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+.skip-link:focus {
+  position: fixed;
+  inset-block-start: 0.75rem;
+  inset-inline-start: 0.75rem;
+  z-index: 2000;
+  padding: 0.625rem 1rem;
+  background: #ffffff;
+  color: var(--hms-brand);
+  border: 2px solid var(--hms-focus);
+  border-radius: 0.375rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 3px solid var(--hms-focus);
+  outline-offset: 2px;
+}
+
+.hms-navbar {
+  background-color: var(--hms-brand);
+  border-bottom: 3px solid #0d2b44;
+}
+
+.hms-navbar .nav-link {
+  color: rgba(255, 255, 255, 0.88);
+  padding: 0.5rem 0.85rem;
+  border-radius: 0.375rem;
+  border-bottom: 2px solid transparent;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.hms-navbar .nav-link:hover {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+.hms-navbar .nav-link[aria-current="page"] {
+  color: #ffffff;
+  font-weight: 600;
+  background-color: rgba(255, 255, 255, 0.18);
+  border-bottom-color: #ffffff;
+}
+
+.hms-card {
+  background: #ffffff;
+  border: 1px solid var(--hms-border);
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.05);
+}
+
+.hms-stat-card {
+  border-inline-start: 4px solid var(--hms-accent);
+}
+
+.form-control,
+.form-select {
+  font-size: max(1rem, 1em);
+  min-height: 44px;
+  border-color: #6b7280;
+}
+
+.btn {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+.btn-sm {
+  min-height: 36px;
+}
+
+/* Validation only after interaction */
+:is(input, select, textarea):is(:user-invalid, .user-invalid-fallback) {
+  border-color: var(--hms-error);
+  background-color: #fff5f5;
+}
+
+:is(input, select, textarea):user-valid {
+  border-color: var(--hms-success);
+}
+
+.table-scroll-region {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(560px, 75dvh);
+}
+
+.table-scroll-region thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  background-color: #f1f5f9;
+}
+
+.hms-footer {
+  background-color: #ffffff;
+  border-top: 1px solid var(--hms-border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

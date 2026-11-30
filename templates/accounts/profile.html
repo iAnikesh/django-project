@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 id="main-heading" tabindex="-1" class="h3 mb-1">My Profile</h1>
+    <p class="text-body-secondary mb-0">Role: <strong>{{ user.get_role_display }}</strong> &middot; Username: <code>{{ user.username }}</code></p>
+  </div>
+  <a href="{% url 'accounts:dashboard' %}" class="btn btn-outline-secondary">Back to Dashboard</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-12 col-lg-7">
+    <div class="hms-card p-4">
+      <h2 class="h5 mb-3">Update Contact Details</h2>
+      <form method="post" action="{% url 'accounts:profile' %}">
+        {% csrf_token %}
+        <div class="row">
+          <div class="col-md-6">{% include "partials/_field.html" with field=user_form.first_name %}</div>
+          <div class="col-md-6">{% include "partials/_field.html" with field=user_form.last_name %}</div>
+        </div>
+        <div class="row">
+          <div class="col-md-6">{% include "partials/_field.html" with field=user_form.email %}</div>
+          <div class="col-md-6">{% include "partials/_field.html" with field=user_form.phone_number %}</div>
+        </div>
+
+        {% if role_form %}
+          <hr class="my-3">
+          <h3 class="h6 mb-3">Role Details</h3>
+          {% for field in role_form %}
+            {% include "partials/_field.html" with field=field %}
+          {% endfor %}
+        {% endif %}
+
+        <div class="d-flex justify-content-end mt-3">
+          <button type="submit" class="btn btn-primary">Save Profile Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-5">
+    <div class="hms-card p-4">
+      <h2 class="h5 mb-3">Verified Account Record</h2>
+      {% if student_profile %}
+        <dl class="row mb-0">
+          <dt class="col-5 text-body-secondary">Student ID</dt>
+          <dd class="col-7">{{ student_profile.student_id }}</dd>
+          <dt class="col-5 text-body-secondary">Programme</dt>
+          <dd class="col-7">{{ student_profile.programme }}</dd>
+          <dt class="col-5 text-body-secondary">Year of Study</dt>
+          <dd class="col-7">Year {{ student_profile.year_of_study }}</dd>
+          <dt class="col-5 text-body-secondary">Gender</dt>
+          <dd class="col-7">{{ student_profile.get_gender_display }}</dd>
+          <dt class="col-5 text-body-secondary">Fee Category</dt>
+          <dd class="col-7">{{ student_profile.get_fee_category_display }}</dd>
+          <dt class="col-5 text-body-secondary">Quota Category</dt>
+          <dd class="col-7">{{ student_profile.get_quota_category_display }}</dd>
+          <dt class="col-5 text-body-secondary">Accessibility</dt>
+          <dd class="col-7">{{ student_profile.requires_accessibility|yesno:"Required,Standard" }}</dd>
+        </dl>
+      {% elif warden_profile %}
+        <dl class="row mb-0">
+          <dt class="col-5 text-body-secondary">Employee ID</dt>
+          <dd class="col-7">{{ warden_profile.employee_id }}</dd>
+          <dt class="col-5 text-body-secondary">Department</dt>
+          <dd class="col-7">{{ warden_profile.department|default:"Not set" }}</dd>
+          <dt class="col-5 text-body-secondary">Office</dt>
+          <dd class="col-7">{{ warden_profile.office_location|default:"Not set" }}</dd>
+        </dl>
+      {% else %}
+        <p class="mb-0 text-body-secondary">Hostel Admin account with global administrative privileges.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

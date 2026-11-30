@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Student Registration{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-3">
+  <div class="col-12 col-lg-8">
+    <div class="hms-card p-4 p-md-5">
+      <h1 id="main-heading" tabindex="-1" class="h3 mb-2">Student Account Registration</h1>
+      <p class="text-body-secondary mb-4">
+        New registrations are created strictly with the <strong>Student</strong> role for {{ system_settings.academic_session_label }}.
+      </p>
+
+      {% if not system_settings.allow_student_registration %}
+        <div class="alert alert-warning" role="alert">
+          Student self-registration is currently closed by Hostel Administration.
+        </div>
+      {% else %}
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger" role="alert">
+            {{ form.non_field_errors|join:", " }}
+          </div>
+        {% endif %}
+
+        <form method="post" action="{% url 'accounts:register' %}" aria-labelledby="main-heading">
+          {% csrf_token %}
+
+          <fieldset class="mb-4">
+            <legend class="h5 mb-3">Account Credentials</legend>
+            <div class="row">
+              <div class="col-md-6">{% include "partials/_field.html" with field=form.username %}</div>
+              <div class="col-md-6">{% include "partials/_field.html" with field=form.email %}</div>
+            </div>
+            <div class="row">
+              <div class="col-md-6">{% include "partials/_field.html" with field=form.first_name %}</div>
+              <div class="col-md-6">{% include "partials/_field.html" with field=form.last_name %}</div>
+            </div>
+            <div class="row">
+              <div class="col-md-6">{% include "partials/_field.html" with field=form.phone_number %}</div>
+              <div class="col-md-6">{% include "partials/_field.html" with field=form.password %}</div>
+            </div>
+          </fieldset>
+
+          <fieldset class="mb-4">
+            <legend class="h5 mb-3">Academic &amp; Eligibility Profile</legend>
+            <div class="row">
+              <div class="col-md-4">{% include "partials/_field.html" with field=form.student_id %}</div>
+              <div class="col-md-5">{% include "partials/_field.html" with field=form.programme %}</div>
+              <div class="col-md-3">{% include "partials/_field.html" with field=form.year_of_study %}</div>
+            </div>
+            <div class="row">
+              <div class="col-md-4">{% include "partials/_field.html" with field=form.gender %}</div>
+              <div class="col-md-4">{% include "partials/_field.html" with field=form.fee_category %}</div>
+              <div class="col-md-4">{% include "partials/_field.html" with field=form.quota_category %}</div>
+            </div>
+            {% include "partials/_field.html" with field=form.requires_accessibility %}
+            {% include "partials/_field.html" with field=form.accessibility_notes %}
+          </fieldset>
+
+          <div class="d-flex flex-wrap gap-2 justify-content-end">
+            <a href="{% url 'accounts:login' %}" class="btn btn-outline-secondary">Back to Sign in</a>
+            <button type="submit" class="btn btn-primary">Create Student Account</button>
+          </div>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

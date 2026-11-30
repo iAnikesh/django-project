@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Warden Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 id="main-heading" tabindex="-1" class="h3 mb-1">Warden Dashboard</h1>
+    <p class="text-body-secondary mb-0">
+      {{ system_settings.institution_name }} &middot; Assigned Hostel Governance
+    </p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'audit:list' %}" class="btn btn-outline-primary">View Audit History</a>
+    <a href="{% url 'accounts:profile' %}" class="btn btn-outline-secondary">My Profile</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-12 col-md-4">
+    <div class="hms-card hms-stat-card p-3 h-100">
+      <div class="small text-body-secondary">Employee ID</div>
+      <div class="fs-5 fw-semibold">{{ profile.employee_id|default:"Not assigned" }}</div>
+    </div>
+  </div>
+  <div class="col-12 col-md-4">
+    <div class="hms-card hms-stat-card p-3 h-100">
+      <div class="small text-body-secondary">Department</div>
+      <div class="fs-5 fw-semibold">{{ profile.department|default:"Hostel Operations" }}</div>
+    </div>
+  </div>
+  <div class="col-12 col-md-4">
+    <div class="hms-card hms-stat-card p-3 h-100">
+      <div class="small text-body-secondary">Office Location</div>
+      <div class="fs-5 fw-semibold">{{ profile.office_location|default:"Main Hostel Block" }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="hms-card p-4">
+  <h2 class="h5 mb-3">Recent Scoped Audit Activity</h2>
+  {% if recent_audit %}
+    <div class="table-responsive table-scroll-region" tabindex="0" role="region" aria-labelledby="warden-audit-caption">
+      <table class="table table-sm align-middle mb-0">
+        <caption id="warden-audit-caption" class="visually-hidden">Recent audit events scoped to this warden</caption>
+        <thead>
+          <tr>
+            <th scope="col">Timestamp</th>
+            <th scope="col">Action</th>
+            <th scope="col">Entity</th>
+            <th scope="col">Summary</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for entry in recent_audit %}
+            <tr>
+              <td>{{ entry.timestamp|date:"Y-m-d H:i" }}</td>
+              <td><code>{{ entry.action }}</code></td>
+              <td>{{ entry.entity_type }} {{ entry.entity_id }}</td>
+              <td>{{ entry.change_summary }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="text-body-secondary mb-0">No audit entries recorded for your account yet. Assigned hostel inventory and draft approvals will appear here in Phases 2 and 6.</p>
+  {% endif %}
+</div>
+{% endblock %}

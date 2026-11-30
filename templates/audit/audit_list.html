@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Audit History{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 id="main-heading" tabindex="-1" class="h3 mb-1">Audit History</h1>
+    <p class="text-body-secondary mb-0">Immutable append-only activity log ({{ total_entries }} records visible).</p>
+  </div>
+  <a href="{% url 'accounts:dashboard' %}" class="btn btn-outline-secondary">Back to Dashboard</a>
+</div>
+
+<div class="hms-card p-3 mb-4">
+  <search>
+    <form method="get" action="{% url 'audit:list' %}" class="row g-2 align-items-end">
+      <div class="col-12 col-md-9">
+        <label for="audit-search-q" class="form-label fw-medium">Search audit log</label>
+        <input
+          type="search"
+          id="audit-search-q"
+          name="q"
+          value="{{ query }}"
+          class="form-control"
+          placeholder="Actor, action, entity, or summary"
+          autocorrect="off"
+          autocapitalize="none"
+          spellcheck="false"
+        >
+      </div>
+      <div class="col-12 col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-outline-primary flex-grow-1">Search</button>
+        <a href="{% url 'audit:list' %}" class="btn btn-outline-secondary">Reset</a>
+      </div>
+    </form>
+  </search>
+</div>
+
+<div class="hms-card p-3">
+  <div class="table-responsive table-scroll-region" tabindex="0" role="region" aria-labelledby="audit-table-caption">
+    <table class="table table-hover align-middle mb-0">
+      <caption id="audit-table-caption" class="visually-hidden">Immutable audit log entries</caption>
+      <thead>
+        <tr>
+          <th scope="col">Timestamp</th>
+          <th scope="col">Actor</th>
+          <th scope="col">Role</th>
+          <th scope="col">Action</th>
+          <th scope="col">Entity</th>
+          <th scope="col">Summary</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for entry in page_obj %}
+          <tr>
+            <td>{{ entry.timestamp|date:"Y-m-d H:i:s" }}</td>
+            <td>{{ entry.actor_username|default:"system" }}</td>
+            <td>{{ entry.actor_role|default:"—" }}</td>
+            <td><code>{{ entry.action }}</code></td>
+            <td>{{ entry.entity_type }}{% if entry.entity_id %} #{{ entry.entity_id }}{% endif %}</td>
+            <td>{{ entry.change_summary }}</td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="6" class="text-center py-4 text-body-secondary">No audit entries found.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% include "partials/_pagination.html" %}
+</div>
+{% endblock %}

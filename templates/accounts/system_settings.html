@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}System Settings{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 id="main-heading" tabindex="-1" class="h3 mb-1">System Settings</h1>
+    <p class="text-body-secondary mb-0">Global platform defaults and allocation soft-constraint weights (Hostel Admin only).</p>
+  </div>
+  <a href="{% url 'accounts:admin_dashboard' %}" class="btn btn-outline-secondary">Back to Dashboard</a>
+</div>
+
+<div class="hms-card p-4">
+  {% if form.non_field_errors %}
+    <div class="alert alert-danger" role="alert">
+      {{ form.non_field_errors|join:", " }}
+    </div>
+  {% endif %}
+
+  <form method="post" action="{% url 'accounts:system_settings' %}" aria-labelledby="main-heading">
+    {% csrf_token %}
+
+    <fieldset class="mb-4">
+      <legend class="h5 mb-3">Institution &amp; Registration</legend>
+      <div class="row">
+        <div class="col-md-6">{% include "partials/_field.html" with field=form.institution_name %}</div>
+        <div class="col-md-6">{% include "partials/_field.html" with field=form.academic_session_label %}</div>
+      </div>
+      {% include "partials/_field.html" with field=form.allow_student_registration %}
+      {% include "partials/_field.html" with field=form.email_notifications_enabled %}
+    </fieldset>
+
+    <fieldset class="mb-4 border-top pt-3">
+      <legend class="h5 mb-3">Allocation Engine Defaults</legend>
+      <p class="text-body-secondary small">Soft-constraint weights must sum to <code>1.0</code>.</p>
+      <div class="row">
+        <div class="col-md-6">{% include "partials/_field.html" with field=form.default_allocation_seed %}</div>
+        <div class="col-md-6">{% include "partials/_field.html" with field=form.max_hostel_preferences %}</div>
+      </div>
+      <div class="row">
+        <div class="col-md-3">{% include "partials/_field.html" with field=form.weight_hostel_preference %}</div>
+        <div class="col-md-3">{% include "partials/_field.html" with field=form.weight_room_type_preference %}</div>
+        <div class="col-md-3">{% include "partials/_field.html" with field=form.weight_roommate_compatibility %}</div>
+        <div class="col-md-3">{% include "partials/_field.html" with field=form.weight_programme_cohort %}</div>
+      </div>
+    </fieldset>
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <span class="small text-body-secondary">
+        Last updated: {{ setting.updated_at|date:"Y-m-d H:i" }}
+        {% if setting.updated_by %}by {{ setting.updated_by.username }}{% endif %}
+      </span>
+      <button type="submit" class="btn btn-primary">Save System Settings</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

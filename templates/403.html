@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Access Denied (403){% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-5">
+  <div class="col-12 col-md-8 col-lg-6">
+    <div class="hms-card p-4 p-md-5 text-center">
+      <h1 id="main-heading" tabindex="-1" class="h3 text-danger mb-2">Access Denied (403)</h1>
+      <p class="text-body-secondary mb-4">
+        {{ exception|default:"Your current role does not have permission to access this resource." }}
+      </p>
+      <a href="{% url 'accounts:dashboard' %}" class="btn btn-primary">Return to My Dashboard</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

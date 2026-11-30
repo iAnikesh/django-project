@@ -1,0 +1,117 @@
+{% with current_url=request.resolver_match.view_name %}
+<nav class="navbar navbar-expand-lg navbar-dark hms-navbar" aria-label="Primary">
+  <div class="container">
+    <a class="navbar-brand fw-semibold d-flex align-items-center gap-2" href="{% url 'accounts:dashboard' %}">
+      <span>HostelMS</span>
+      {% if user.is_authenticated %}
+        <span class="badge text-bg-light text-dark fw-normal">{{ user.get_role_display }}</span>
+      {% endif %}
+    </a>
+
+    <button
+      class="navbar-toggler"
+      type="button"
+      data-bs-toggle="collapse"
+      data-bs-target="#primaryNavbar"
+      aria-controls="primaryNavbar"
+      aria-expanded="false"
+      aria-label="Toggle primary navigation"
+    >
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="primaryNavbar">
+      {% if user.is_authenticated %}
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-1">
+          {% if user.role == "STUDENT" %}
+            <li class="nav-item">
+              <a
+                class="nav-link"
+                href="{% url 'accounts:student_dashboard' %}"
+                {% if current_url == "accounts:student_dashboard" %}aria-current="page"{% endif %}
+              >Dashboard</a>
+            </li>
+          {% elif user.role == "WARDEN" %}
+            <li class="nav-item">
+              <a
+                class="nav-link"
+                href="{% url 'accounts:warden_dashboard' %}"
+                {% if current_url == "accounts:warden_dashboard" %}aria-current="page"{% endif %}
+              >Dashboard</a>
+            </li>
+            <li class="nav-item">
+              <a
+                class="nav-link"
+                href="{% url 'audit:list' %}"
+                {% if current_url == "audit:list" %}aria-current="page"{% endif %}
+              >Audit History</a>
+            </li>
+          {% elif user.role == "HOSTEL_ADMIN" %}
+            <li class="nav-item">
+              <a
+                class="nav-link"
+                href="{% url 'accounts:admin_dashboard' %}"
+                {% if current_url == "accounts:admin_dashboard" %}aria-current="page"{% endif %}
+              >Dashboard</a>
+            </li>
+            <li class="nav-item">
+              <a
+                class="nav-link"
+                href="{% url 'accounts:user_list' %}"
+                {% if current_url == "accounts:user_list" or current_url == "accounts:user_create" or current_url == "accounts:user_edit" %}aria-current="page"{% endif %}
+              >Users &amp; Roles</a>
+            </li>
+            <li class="nav-item">
+              <a
+                class="nav-link"
+                href="{% url 'accounts:system_settings' %}"
+                {% if current_url == "accounts:system_settings" %}aria-current="page"{% endif %}
+              >System Settings</a>
+            </li>
+            <li class="nav-item">
+              <a
+                class="nav-link"
+                href="{% url 'audit:list' %}"
+                {% if current_url == "audit:list" %}aria-current="page"{% endif %}
+              >Audit History</a>
+            </li>
+          {% endif %}
+
+          <li class="nav-item">
+            <a
+              class="nav-link"
+              href="{% url 'accounts:profile' %}"
+              {% if current_url == "accounts:profile" %}aria-current="page"{% endif %}
+            >My Profile</a>
+          </li>
+        </ul>
+
+        <div class="d-flex align-items-center gap-3">
+          <span class="text-white-50 small">Signed in as <strong class="text-white">{{ user.username }}</strong></span>
+          <form method="post" action="{% url 'accounts:logout' %}" class="m-0">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-light btn-sm">Sign out</button>
+          </form>
+        </div>
+      {% else %}
+        <ul class="navbar-nav ms-auto mb-2 mb-lg-0 gap-1">
+          <li class="nav-item">
+            <a
+              class="nav-link"
+              href="{% url 'accounts:login' %}"
+              {% if current_url == "accounts:login" %}aria-current="page"{% endif %}
+            >Sign in</a>
+          </li>
+          <li class="nav-item">
+            <a
+              class="nav-link"
+              href="{% url 'accounts:register' %}"
+              {% if current_url == "accounts:register" %}aria-current="page"{% endif %}
+            >Student Register</a>
+          </li>
+        </ul>
+      {% endif %}
+    </div>
+  </div>
+</nav>
+{% endwith %}

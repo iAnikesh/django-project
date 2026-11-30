@@ -1,0 +1,13 @@
+# Core framework (synchronous Django MVT + SQLite; no Redis, no Celery, no DRF)
+Django>=5.1,<6.0
+python-dotenv>=1.0
+
+# Security & encryption (Phase 4 compatibility questionnaire encryption)
+cryptography>=43.0
+
+# PDF allocation letters (Phase 6)
+weasyprint>=63.0
+
+# Testing
+pytest>=8.3
+pytest-django>=4.9

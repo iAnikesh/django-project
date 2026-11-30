@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Users &amp; Roles{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 id="main-heading" tabindex="-1" class="h3 mb-1">Users &amp; Role Management</h1>
+    <p class="text-body-secondary mb-0">Manage Student, Warden, and Hostel Admin accounts ({{ total_users }} matching).</p>
+  </div>
+  <a href="{% url 'accounts:user_create' %}" class="btn btn-primary">Create User</a>
+</div>
+
+<div class="hms-card p-3 mb-4">
+  <search>
+    <form method="get" action="{% url 'accounts:user_list' %}" class="row g-2 align-items-end">
+      <div class="col-12 col-md-5">
+        <label for="user-search-q" class="form-label fw-medium">Search users</label>
+        <input
+          type="search"
+          id="user-search-q"
+          name="q"
+          value="{{ query }}"
+          class="form-control"
+          placeholder="Username, email, or name"
+          autocorrect="off"
+          autocapitalize="none"
+          spellcheck="false"
+        >
+      </div>
+      <div class="col-12 col-md-4">
+        <label for="user-role-filter" class="form-label fw-medium">Role filter</label>
+        <select id="user-role-filter" name="role" class="form-select">
+          <option value="">All roles</option>
+          {% for value, label in role_choices %}
+            <option value="{{ value }}" {% if role_filter == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-12 col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-outline-primary flex-grow-1">Filter</button>
+        <a href="{% url 'accounts:user_list' %}" class="btn btn-outline-secondary">Reset</a>
+      </div>
+    </form>
+  </search>
+</div>
+
+<div class="hms-card p-3">
+  <div class="table-responsive table-scroll-region" tabindex="0" role="region" aria-labelledby="users-table-caption">
+    <table class="table table-hover align-middle mb-0">
+      <caption id="users-table-caption" class="visually-hidden">Registered system user accounts and role assignments</caption>
+      <thead>
+        <tr>
+          <th scope="col">Username</th>
+          <th scope="col">Full Name</th>
+          <th scope="col">Email</th>
+          <th scope="col">Role</th>
+          <th scope="col">Status</th>
+          <th scope="col" class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for account in page_obj %}
+          <tr>
+            <th scope="row"><code>{{ account.username }}</code></th>
+            <td>{{ account.get_full_name|default:"—" }}</td>
+            <td>{{ account.email }}</td>
+            <td>
+              <span class="badge {% if account.role == 'HOSTEL_ADMIN' %}text-bg-danger{% elif account.role == 'WARDEN' %}text-bg-warning{% else %}text-bg-primary{% endif %}">
+                {{ account.get_role_display }}
+              </span>
+            </td>
+            <td>
+              {% if account.is_active %}
+                <span class="badge text-bg-success">Active</span>
+              {% else %}
+                <span class="badge text-bg-secondary">Inactive</span>
+              {% endif %}
+            </td>
+            <td class="text-end">
+              <a
+                href="{% url 'accounts:user_edit' account.pk %}"
+                class="btn btn-sm btn-outline-primary"
+                aria-label="Edit user {{ account.username }}"
+              >Edit</a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="6" class="text-center py-4 text-body-secondary">No user accounts matched your filter.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% include "partials/_pagination.html" %}
+</div>
+{% endblock %}
