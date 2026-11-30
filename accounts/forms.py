@@ -16,18 +16,7 @@ from accounts.models import (
 )
 
 
-def _apply_bootstrap_classes(form: forms.Form) -> None:
-    """Apply consistent Bootstrap 5 classes and accessibility hints across form fields."""
-    for name, field in form.fields.items():
-        widget = field.widget
-        if isinstance(widget, forms.CheckboxInput):
-            widget.attrs.setdefault("class", "form-check-input")
-        elif isinstance(widget, forms.Select):
-            widget.attrs.setdefault("class", "form-select")
-        else:
-            widget.attrs.setdefault("class", "form-control")
-        if field.required:
-            widget.attrs.setdefault("required", "required")
+from config.forms import apply_bootstrap_classes as _apply_bootstrap_classes
 
 
 class LoginForm(forms.Form):

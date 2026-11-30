@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block title %}{{ hostel.name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 id="main-heading" tabindex="-1" class="h3 mb-1">{{ hostel.name }} (<code>{{ hostel.code }}</code>)</h1>
+    <p class="text-body-secondary mb-0">
+      {{ hostel.get_hostel_type_display }} Hostel
+      {% if hostel.address %}&middot; {{ hostel.address }}{% endif %}
+    </p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'inventory:hostel_list' %}" class="btn btn-outline-secondary">All Hostels</a>
+    {% if user.role == "HOSTEL_ADMIN" %}
+      <a href="{% url 'inventory:hostel_edit' hostel.pk %}" class="btn btn-outline-primary">Edit Hostel</a>
+      <a href="{% url 'inventory:block_create' hostel.pk %}" class="btn btn-primary">Add Block</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="hms-card hms-stat-card p-3">
+      <div class="small text-body-secondary">Total Beds</div>
+      <div class="fs-4 fw-semibold">{{ bed_counts.total }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="hms-card hms-stat-card p-3">
+      <div class="small text-body-secondary">Available</div>
+      <div class="fs-4 fw-semibold text-success">{{ bed_counts.available }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="hms-card hms-stat-card p-3">
+      <div class="small text-body-secondary">Allocated / Reserved</div>
+      <div class="fs-4 fw-semibold">{{ bed_counts.allocated }} / {{ bed_counts.reserved }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="hms-card hms-stat-card p-3">
+      <div class="small text-body-secondary">Under Maintenance</div>
+      <div class="fs-4 fw-semibold text-warning">{{ bed_counts.maintenance }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="hms-card p-3 mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div>
+      <h2 class="h6 mb-1">Assigned Wardens</h2>
+      {% if assigned_wardens %}
+        <div class="d-flex flex-wrap gap-2">
+          {% for item in assigned_wardens %}
+            <span class="badge text-bg-light border text-dark">{{ item.warden.get_full_name|default:item.warden.username }} ({{ item.warden.username }})</span>
+          {% endfor %}
+        </div>
+      {% else %}
+        <span class="small text-body-secondary">No active wardens assigned.</span>
+      {% endif %}
+    </div>
+    {% if user.role == "HOSTEL_ADMIN" %}
+      <a href="{% url 'inventory:warden_assignments' %}" class="btn btn-sm btn-outline-primary">Manage Wardens</a>
+    {% endif %}
+  </div>
+</div>
+
+{% for block in blocks %}
+  <section class="hms-card p-4 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <div>
+        <h2 class="h5 mb-0">Block: {{ block.name }}</h2>
+        <span class="small text-body-secondary">Gender restriction: {{ block.get_gender_restriction_display }}</span>
+      </div>
+      {% if user.role == "HOSTEL_ADMIN" %}
+        <a href="{% url 'inventory:floor_create' block.pk %}" class="btn btn-sm btn-outline-primary">Add Floor</a>
+      {% endif %}
+    </div>
+
+    {% for floor in block.floors.all %}
+      <div class="border rounded p-3 mb-3 bg-light-subtle">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <h3 class="h6 mb-0">
+            {% if floor.floor_number == 0 %}Ground Floor{% else %}Floor {{ floor.floor_number }}{% endif %}
+          </h3>
+          {% if user.role == "HOSTEL_ADMIN" %}
+            <a href="{% url 'inventory:room_create' floor.pk %}" class="btn btn-sm btn-outline-primary">Add Room</a>
+          {% endif %}
+        </div>
+
+        {% if floor.rooms.all %}
+          <div class="table-responsive" tabindex="0" role="region" aria-label="Rooms on floor {{ floor.floor_number }}">
+            <table class="table table-sm align-middle mb-0">
+              <thead>
+                <tr>
+                  <th scope="col">Room</th>
+                  <th scope="col">Type &amp; Capacity</th>
+                  <th scope="col">Gender / Access</th>
+                  <th scope="col">Beds</th>
+                  <th scope="col" class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for room in floor.rooms.all %}
+                  <tr>
+                    <th scope="row">{{ room.room_number }}{% if not room.is_active %} <span class="badge text-bg-secondary">Inactive</span>{% endif %}</th>
+                    <td>{{ room.get_room_type_display }} (cap {{ room.capacity }})</td>
+                    <td>
+                      {{ room.effective_gender_restriction }}
+                      {% if room.is_accessible %}
+                        &middot; <span class="badge text-bg-info">Accessible</span>
+                      {% endif %}
+                    </td>
+                    <td>
+                      {% if room.beds.all %}
+                        <div class="d-flex flex-wrap gap-1">
+                          {% for bed in room.beds.all %}
+                            <a
+                              href="{% url 'inventory:bed_edit' bed.pk %}"
+                              class="badge text-decoration-none {% if bed.status == 'AVAILABLE' %}text-bg-success{% elif bed.status == 'ALLOCATED' %}text-bg-primary{% elif bed.status == 'RESERVED' %}text-bg-info{% else %}text-bg-warning{% endif %}"
+                              aria-label="Edit bed {{ bed.bed_number }} in room {{ room.room_number }} ({{ bed.get_status_display }})"
+                            >
+                              Bed {{ bed.bed_number }}: {{ bed.get_status_display }}{% if bed.is_accessible %} [A11y]{% endif %}
+                            </a>
+                          {% endfor %}
+                        </div>
+                      {% else %}
+                        <span class="small text-body-secondary">No beds yet</span>
+                      {% endif %}
+                    </td>
+                    <td class="text-end">
+                      <div class="d-inline-flex gap-1">
+                        <a
+                          href="{% url 'inventory:bed_create' room.pk %}"
+                          class="btn btn-sm btn-outline-success"
+                          aria-label="Add bed to room {{ room.room_number }}"
+                        >+ Bed</a>
+                        <a
+                          href="{% url 'inventory:room_edit' room.pk %}"
+                          class="btn btn-sm btn-outline-secondary"
+                          aria-label="Edit room {{ room.room_number }}"
+                        >Edit Room</a>
+                      </div>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="small text-body-secondary mb-0">No rooms added on this floor yet.</p>
+        {% endif %}
+      </div>
+    {% empty %}
+      <p class="small text-body-secondary mb-0">No floors added in this block yet.</p>
+    {% endfor %}
+  </section>
+{% empty %}
+  <div class="hms-card p-4">
+    <p class="text-body-secondary mb-0">No blocks configured in this hostel yet.</p>
+  </div>
+{% endfor %}
+{% endblock %}

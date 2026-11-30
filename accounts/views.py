@@ -135,13 +135,25 @@ def student_dashboard_view(request):
 @warden_required
 def warden_dashboard_view(request):
     """Assigned-hostel operations dashboard strictly for WARDEN users."""
+    from inventory.models import Bed, BedStatus
+    from inventory.permissions import get_authorized_hostels
+
     profile = getattr(request.user, "warden_profile", None)
+    assigned_hostels = get_authorized_hostels(request.user).order_by("name")
+    assigned_beds = Bed.objects.filter(room__floor__block__hostel__in=assigned_hostels)
+    inventory_stats = {
+        "hostel_count": assigned_hostels.count(),
+        "total_beds": assigned_beds.count(),
+        "available_beds": assigned_beds.filter(status=BedStatus.AVAILABLE).count(),
+    }
     recent_audit = get_audit_entries_for_user(request.user)[:5]
     return render(
         request,
         "dashboards/warden_dashboard.html",
         {
             "profile": profile,
+            "assigned_hostels": assigned_hostels,
+            "inventory_stats": inventory_stats,
             "recent_audit": recent_audit,
             "system_settings": get_system_settings(),
         },
@@ -151,12 +163,18 @@ def warden_dashboard_view(request):
 @hostel_admin_required
 def admin_dashboard_view(request):
     """Global administrative dashboard strictly for HOSTEL_ADMIN users."""
+    from inventory.models import Bed, BedStatus, Hostel, Room
+
     stats = {
         "total_users": User.objects.count(),
         "student_count": User.objects.filter(role=UserRole.STUDENT).count(),
         "warden_count": User.objects.filter(role=UserRole.WARDEN).count(),
         "admin_count": User.objects.filter(role=UserRole.HOSTEL_ADMIN).count(),
         "audit_count": AuditEntry.objects.count(),
+        "hostel_count": Hostel.objects.count(),
+        "room_count": Room.objects.count(),
+        "total_beds": Bed.objects.count(),
+        "available_beds": Bed.objects.filter(status=BedStatus.AVAILABLE).count(),
     }
     recent_audit = get_audit_entries_for_user(request.user)[:8]
     return render(

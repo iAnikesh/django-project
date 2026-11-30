@@ -12,6 +12,9 @@ Academic project for **INT253 – Development With Django**: a policy-driven hos
 - **Testing:** `pytest` and `pytest-django`.
 
 ## Implemented Phases
+- **Phase 2 (Completed):**
+  - Hierarchical physical inventory (`Hostel -> Block -> Floor -> Room -> Bed`) in `inventory` with SQLite unique/check constraints and room-capacity validation.
+  - `WardenAssignment` management for Hostel Admin and strict object-level scoping for Wardens across inventory views, services, dashboards, and `hostel_id`-scoped audit history.
 - **Phase 1 (Completed):**
   - Python 3.13 `.venv`, modular 14-app Django layout, SQLite `PRAGMA foreign_keys=ON`.
   - Custom `User` with exact 3 roles (`STUDENT`, `WARDEN`, `HOSTEL_ADMIN`), `StudentProfile`, `WardenProfile`, and `SystemSetting`.

@@ -39,6 +39,8 @@ def get_audit_entries_for_user(user) -> QuerySet[AuditEntry]:
     if user.role == UserRole.HOSTEL_ADMIN:
         return qs
     if user.role == UserRole.WARDEN:
-        # Phase 2+ extends this filter with assigned hostel IDs (hostel_id__in=...).
-        return qs.filter(Q(actor=user))
+        from inventory.permissions import get_assigned_hostel_ids
+
+        assigned_hostel_ids = get_assigned_hostel_ids(user)
+        return qs.filter(Q(actor=user) | Q(hostel_id__in=assigned_hostel_ids))
     raise PermissionDenied("Students are not authorized to view system audit logs.")

@@ -11,8 +11,10 @@
     </p>
   </div>
   <div class="d-flex flex-wrap gap-2">
-    <a href="{% url 'accounts:user_list' %}" class="btn btn-primary">Manage Users &amp; Roles</a>
-    <a href="{% url 'accounts:system_settings' %}" class="btn btn-outline-primary">System Settings</a>
+    <a href="{% url 'inventory:hostel_list' %}" class="btn btn-primary">Manage Hostels</a>
+    <a href="{% url 'inventory:warden_assignments' %}" class="btn btn-outline-primary">Assign Wardens</a>
+    <a href="{% url 'accounts:user_list' %}" class="btn btn-outline-primary">Users &amp; Roles</a>
+    <a href="{% url 'accounts:system_settings' %}" class="btn btn-outline-secondary">System Settings</a>
     <a href="{% url 'audit:list' %}" class="btn btn-outline-secondary">Audit Log</a>
   </div>
 </div>
@@ -22,24 +24,28 @@
     <div class="hms-card hms-stat-card p-3 h-100">
       <div class="small text-body-secondary">Total Users</div>
       <div class="fs-4 fw-semibold">{{ stats.total_users }}</div>
+      <div class="small text-body-secondary">{{ stats.student_count }} students &middot; {{ stats.warden_count }} wardens</div>
     </div>
   </div>
   <div class="col-6 col-lg-3">
     <div class="hms-card hms-stat-card p-3 h-100">
-      <div class="small text-body-secondary">Students</div>
-      <div class="fs-4 fw-semibold">{{ stats.student_count }}</div>
+      <div class="small text-body-secondary">Hostels &amp; Rooms</div>
+      <div class="fs-4 fw-semibold">{{ stats.hostel_count }} hostels</div>
+      <div class="small text-body-secondary">{{ stats.room_count }} rooms configured</div>
     </div>
   </div>
   <div class="col-6 col-lg-3">
     <div class="hms-card hms-stat-card p-3 h-100">
-      <div class="small text-body-secondary">Wardens</div>
-      <div class="fs-4 fw-semibold">{{ stats.warden_count }}</div>
+      <div class="small text-body-secondary">Bed Capacity</div>
+      <div class="fs-4 fw-semibold">{{ stats.available_beds }} / {{ stats.total_beds }}</div>
+      <div class="small text-body-secondary">Available / total beds</div>
     </div>
   </div>
   <div class="col-6 col-lg-3">
     <div class="hms-card hms-stat-card p-3 h-100">
       <div class="small text-body-secondary">Audit Events</div>
       <div class="fs-4 fw-semibold">{{ stats.audit_count }}</div>
+      <div class="small text-body-secondary">Immutable records</div>
     </div>
   </div>
 </div>

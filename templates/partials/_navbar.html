@@ -42,6 +42,13 @@
             <li class="nav-item">
               <a
                 class="nav-link"
+                href="{% url 'inventory:hostel_list' %}"
+                {% if request.resolver_match.namespace == "inventory" %}aria-current="page"{% endif %}
+              >My Hostels</a>
+            </li>
+            <li class="nav-item">
+              <a
+                class="nav-link"
                 href="{% url 'audit:list' %}"
                 {% if current_url == "audit:list" %}aria-current="page"{% endif %}
               >Audit History</a>
@@ -53,6 +60,20 @@
                 href="{% url 'accounts:admin_dashboard' %}"
                 {% if current_url == "accounts:admin_dashboard" %}aria-current="page"{% endif %}
               >Dashboard</a>
+            </li>
+            <li class="nav-item">
+              <a
+                class="nav-link"
+                href="{% url 'inventory:hostel_list' %}"
+                {% if request.resolver_match.namespace == "inventory" and current_url != "inventory:warden_assignments" %}aria-current="page"{% endif %}
+              >Hostels</a>
+            </li>
+            <li class="nav-item">
+              <a
+                class="nav-link"
+                href="{% url 'inventory:warden_assignments' %}"
+                {% if current_url == "inventory:warden_assignments" %}aria-current="page"{% endif %}
+              >Wardens</a>
             </li>
             <li class="nav-item">
               <a
