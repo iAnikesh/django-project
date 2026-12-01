@@ -121,12 +121,42 @@ def dashboard_redirect_view(request):
 @student_required
 def student_dashboard_view(request):
     """Personal dashboard strictly for STUDENT users."""
+    from django.utils import timezone
+
+    from applications.models import Application
+    from cycles.models import AllocationCycle, CycleStatus
+    from publication.services import get_published_assignments_for_student
+    from waitlist.models import WaitlistEntry, WaitlistStatus
+
     profile = getattr(request.user, "student_profile", None)
+    today = timezone.localdate()
+    open_cycles = AllocationCycle.objects.filter(
+        status=CycleStatus.OPEN,
+        opening_date__lte=today,
+        closing_date__gte=today,
+    ).order_by("closing_date")
+    my_applications = (
+        Application.objects.filter(student=request.user)
+        .select_related("cycle")
+        .order_by("-submitted_at")
+    )
+    applied_cycle_ids = {app.cycle_id for app in my_applications}
+    published_assignments = get_published_assignments_for_student(request.user)
+    waiting_entries = WaitlistEntry.objects.filter(
+        application__student=request.user,
+        status=WaitlistStatus.WAITING,
+    ).select_related("cycle")
+
     return render(
         request,
         "dashboards/student_dashboard.html",
         {
             "profile": profile,
+            "open_cycles": open_cycles,
+            "my_applications": my_applications,
+            "applied_cycle_ids": applied_cycle_ids,
+            "published_assignments": published_assignments,
+            "waiting_entries": waiting_entries,
             "system_settings": get_system_settings(),
         },
     )
@@ -135,16 +165,19 @@ def student_dashboard_view(request):
 @warden_required
 def warden_dashboard_view(request):
     """Assigned-hostel operations dashboard strictly for WARDEN users."""
+    from applications.services import get_applications_for_user
     from inventory.models import Bed, BedStatus
     from inventory.permissions import get_authorized_hostels
 
     profile = getattr(request.user, "warden_profile", None)
     assigned_hostels = get_authorized_hostels(request.user).order_by("name")
     assigned_beds = Bed.objects.filter(room__floor__block__hostel__in=assigned_hostels)
+    scoped_apps = get_applications_for_user(request.user)
     inventory_stats = {
         "hostel_count": assigned_hostels.count(),
         "total_beds": assigned_beds.count(),
         "available_beds": assigned_beds.filter(status=BedStatus.AVAILABLE).count(),
+        "application_count": scoped_apps.count(),
     }
     recent_audit = get_audit_entries_for_user(request.user)[:5]
     return render(
@@ -163,6 +196,8 @@ def warden_dashboard_view(request):
 @hostel_admin_required
 def admin_dashboard_view(request):
     """Global administrative dashboard strictly for HOSTEL_ADMIN users."""
+    from applications.models import Application, VerificationStatus
+    from cycles.models import AllocationCycle, CycleStatus
     from inventory.models import Bed, BedStatus, Hostel, Room
 
     stats = {
@@ -175,6 +210,11 @@ def admin_dashboard_view(request):
         "room_count": Room.objects.count(),
         "total_beds": Bed.objects.count(),
         "available_beds": Bed.objects.filter(status=BedStatus.AVAILABLE).count(),
+        "open_cycles": AllocationCycle.objects.filter(status=CycleStatus.OPEN).count(),
+        "total_applications": Application.objects.count(),
+        "pending_verification": Application.objects.filter(
+            document_verification_status=VerificationStatus.PENDING
+        ).count(),
     }
     recent_audit = get_audit_entries_for_user(request.user)[:8]
     return render(

@@ -31,6 +31,34 @@
                 {% if current_url == "accounts:student_dashboard" %}aria-current="page"{% endif %}
               >Dashboard</a>
             </li>
+            <li class="nav-item">
+              <a
+                class="nav-link"
+                href="{% url 'cycles:list' %}"
+                {% if request.resolver_match.namespace == "cycles" %}aria-current="page"{% endif %}
+              >Cycles</a>
+            </li>
+            <li class="nav-item">
+              <a
+                class="nav-link"
+                href="{% url 'applications:list' %}"
+                {% if request.resolver_match.namespace == "applications" %}aria-current="page"{% endif %}
+              >My Applications</a>
+            </li>
+            <li class="nav-item">
+              <a
+                class="nav-link"
+                href="{% url 'publication:student_results' %}"
+                {% if request.resolver_match.namespace == "publication" %}aria-current="page"{% endif %}
+              >My Allocation</a>
+            </li>
+            <li class="nav-item">
+              <a
+                class="nav-link"
+                href="{% url 'waitlist:list' %}"
+                {% if request.resolver_match.namespace == "waitlist" %}aria-current="page"{% endif %}
+              >Waiting List</a>
+            </li>
           {% elif user.role == "WARDEN" %}
             <li class="nav-item">
               <a
@@ -49,9 +77,44 @@
             <li class="nav-item">
               <a
                 class="nav-link"
+                href="{% url 'cycles:list' %}"
+                {% if request.resolver_match.namespace == "cycles" %}aria-current="page"{% endif %}
+              >Cycles</a>
+            </li>
+            <li class="nav-item">
+              <a
+                class="nav-link"
+                href="{% url 'applications:list' %}"
+                {% if request.resolver_match.namespace == "applications" %}aria-current="page"{% endif %}
+              >Applications</a>
+            </li>
+            <li class="nav-item">
+              <a
+                class="nav-link"
+                href="{% url 'allocation:draft_list' %}"
+                {% if request.resolver_match.namespace == "allocation" or request.resolver_match.namespace == "review" %}aria-current="page"{% endif %}
+              >Drafts</a>
+            </li>
+            <li class="nav-item">
+              <a
+                class="nav-link"
+                href="{% url 'waitlist:list' %}"
+                {% if request.resolver_match.namespace == "waitlist" %}aria-current="page"{% endif %}
+              >Waitlist</a>
+            </li>
+            <li class="nav-item">
+              <a
+                class="nav-link"
                 href="{% url 'audit:list' %}"
                 {% if current_url == "audit:list" %}aria-current="page"{% endif %}
               >Audit History</a>
+            </li>
+            <li class="nav-item">
+              <a
+                class="nav-link"
+                href="{% url 'analytics:dashboard' %}"
+                {% if request.resolver_match.namespace == "analytics" %}aria-current="page"{% endif %}
+              >Analytics</a>
             </li>
           {% elif user.role == "HOSTEL_ADMIN" %}
             <li class="nav-item">
@@ -78,6 +141,34 @@
             <li class="nav-item">
               <a
                 class="nav-link"
+                href="{% url 'cycles:list' %}"
+                {% if request.resolver_match.namespace == "cycles" %}aria-current="page"{% endif %}
+              >Cycles</a>
+            </li>
+            <li class="nav-item">
+              <a
+                class="nav-link"
+                href="{% url 'applications:list' %}"
+                {% if request.resolver_match.namespace == "applications" %}aria-current="page"{% endif %}
+              >Applications</a>
+            </li>
+            <li class="nav-item">
+              <a
+                class="nav-link"
+                href="{% url 'allocation:run_list' %}"
+                {% if request.resolver_match.namespace == "allocation" or request.resolver_match.namespace == "review" %}aria-current="page"{% endif %}
+              >Allocation</a>
+            </li>
+            <li class="nav-item">
+              <a
+                class="nav-link"
+                href="{% url 'waitlist:list' %}"
+                {% if request.resolver_match.namespace == "waitlist" %}aria-current="page"{% endif %}
+              >Waitlists</a>
+            </li>
+            <li class="nav-item">
+              <a
+                class="nav-link"
                 href="{% url 'accounts:user_list' %}"
                 {% if current_url == "accounts:user_list" or current_url == "accounts:user_create" or current_url == "accounts:user_edit" %}aria-current="page"{% endif %}
               >Users &amp; Roles</a>
@@ -96,8 +187,37 @@
                 {% if current_url == "audit:list" %}aria-current="page"{% endif %}
               >Audit History</a>
             </li>
+            <li class="nav-item">
+              <a
+                class="nav-link"
+                href="{% url 'analytics:dashboard' %}"
+                {% if request.resolver_match.namespace == "analytics" %}aria-current="page"{% endif %}
+              >Analytics</a>
+            </li>
+            <li class="nav-item">
+              <a
+                class="nav-link"
+                href="{% url 'notifications:manage' %}"
+                {% if current_url == "notifications:manage" %}aria-current="page"{% endif %}
+              >Alerts</a>
+            </li>
           {% endif %}
 
+          <li class="nav-item">
+            <a
+              class="nav-link d-inline-flex align-items-center gap-1"
+              href="{% url 'notifications:inbox' %}"
+              {% if current_url == "notifications:inbox" %}aria-current="page"{% endif %}
+            >
+              <span>Notifications</span>
+              {% if unread_notifications_count %}
+                <span class="badge rounded-pill text-bg-warning text-dark">
+                  {{ unread_notifications_count }}
+                  <span class="visually-hidden">unread notifications</span>
+                </span>
+              {% endif %}
+            </a>
+          </li>
           <li class="nav-item">
             <a
               class="nav-link"

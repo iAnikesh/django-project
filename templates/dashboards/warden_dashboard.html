@@ -12,7 +12,13 @@
   </div>
   <div class="d-flex flex-wrap gap-2">
     <a href="{% url 'inventory:hostel_list' %}" class="btn btn-primary">Assigned Hostels</a>
-    <a href="{% url 'audit:list' %}" class="btn btn-outline-primary">View Audit History</a>
+    <a href="{% url 'allocation:draft_list' %}" class="btn btn-outline-primary">Allocation Drafts</a>
+    <a href="{% url 'applications:list' %}" class="btn btn-outline-primary">Review Applications ({{ inventory_stats.application_count }})</a>
+    <a href="{% url 'analytics:dashboard' %}" class="btn btn-outline-primary">Occupancy Analytics</a>
+    <a href="{% url 'notifications:inbox' %}" class="btn btn-outline-secondary">
+      Notifications{% if unread_notifications_count %} ({{ unread_notifications_count }}){% endif %}
+    </a>
+    <a href="{% url 'audit:list' %}" class="btn btn-outline-secondary">Audit History</a>
     <a href="{% url 'accounts:profile' %}" class="btn btn-outline-secondary">My Profile</a>
   </div>
 </div>

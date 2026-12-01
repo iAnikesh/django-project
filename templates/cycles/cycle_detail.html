@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}{{ cycle.name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 id="main-heading" tabindex="-1" class="h3 mb-1">{{ cycle.name }} ({{ cycle.academic_year }})</h1>
+    <p class="text-body-secondary mb-0">
+      Window: {{ cycle.opening_date|date:"Y-m-d" }} to {{ cycle.closing_date|date:"Y-m-d" }}
+      &middot; Status: <strong>{{ cycle.get_status_display }}</strong>
+    </p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'cycles:list' %}" class="btn btn-outline-secondary">All Cycles</a>
+    {% if user.role == "STUDENT" %}
+      {% if student_application %}
+        <a href="{% url 'applications:detail' student_application.pk %}" class="btn btn-primary">View My Application</a>
+      {% elif accepting_applications %}
+        <a href="{% url 'applications:create' cycle.pk %}" class="btn btn-primary">Apply for This Cycle</a>
+      {% endif %}
+    {% elif user.role == "HOSTEL_ADMIN" %}
+      <a href="{% url 'cycles:edit' cycle.pk %}" class="btn btn-outline-primary">Edit Cycle</a>
+      <form method="post" action="{% url 'preferences:lock_cycle' cycle.pk %}" class="d-inline">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-secondary">Lock Preferences</button>
+      </form>
+      <form method="post" action="{% url 'eligibility:evaluate_cycle' cycle.pk %}" class="d-inline">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-primary">Evaluate All Eligibility</button>
+      </form>
+      <form method="post" action="{% url 'allocation:trigger_cycle' cycle.pk %}" class="d-inline">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary">Run Synchronous Allocation</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+
+{% if cycle.description %}
+  <div class="hms-card p-3 mb-4">
+    <p class="mb-0">{{ cycle.description }}</p>
+  </div>
+{% endif %}
+
+<div class="hms-card p-4 mb-4">
+  <h2 class="h5 mb-2">Required Supporting Documents</h2>
+  {% if cycle.required_documents %}
+    <div class="d-flex flex-wrap gap-2">
+      {% for doc in cycle.required_documents %}
+        <span class="badge text-bg-light border text-dark">{{ doc }}</span>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="text-body-secondary mb-0">No mandatory document labels specified for this cycle.</p>
+  {% endif %}
+</div>
+
+<div class="row g-4">
+  <div class="col-12 col-lg-5">
+    <div class="hms-card p-4 h-100">
+      <h2 class="h5 mb-3">Reservation Quotas</h2>
+      {% if quotas %}
+        <div class="table-responsive" tabindex="0" role="region" aria-label="Cycle reservation quotas">
+          <table class="table table-sm align-middle">
+            <thead>
+              <tr>
+                <th scope="col">Quota Category</th>
+                <th scope="col" class="text-end">Seat Limit</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for q in quotas %}
+                <tr>
+                  <th scope="row">{{ q.get_quota_category_display }}</th>
+                  <td class="text-end">{{ q.seat_limit }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="text-body-secondary small">No quota caps configured yet.</p>
+      {% endif %}
+
+      {% if quota_form %}
+        <hr>
+        <h3 class="h6 mb-3">Add / Update Quota</h3>
+        <form method="post" action="{% url 'cycles:quota_upsert' cycle.pk %}">
+          {% csrf_token %}
+          {% for field in quota_form %}
+            {% include "partials/_field.html" with field=field %}
+          {% endfor %}
+          <button type="submit" class="btn btn-outline-primary btn-sm">Save Quota</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-7">
+    <div class="hms-card p-4 h-100">
+      <h2 class="h5 mb-3">Eligibility Policy Rules</h2>
+      {% if rules %}
+        <div class="table-responsive" tabindex="0" role="region" aria-label="Cycle eligibility rules">
+          <table class="table table-sm align-middle">
+            <thead>
+              <tr>
+                <th scope="col">Rule</th>
+                <th scope="col">Dimension &amp; Operator</th>
+                <th scope="col">Target</th>
+                <th scope="col">State</th>
+                {% if user.role == "HOSTEL_ADMIN" %}<th scope="col" class="text-end">Action</th>{% endif %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for rule in rules %}
+                <tr>
+                  <th scope="row">{{ rule.name }}</th>
+                  <td>{{ rule.get_rule_type_display }} ({{ rule.operator }})</td>
+                  <td><code>{{ rule.rule_value }}</code></td>
+                  <td>
+                    {% if rule.is_active %}
+                      <span class="badge text-bg-success">Active</span>
+                    {% else %}
+                      <span class="badge text-bg-secondary">Disabled</span>
+                    {% endif %}
+                  </td>
+                  {% if user.role == "HOSTEL_ADMIN" %}
+                    <td class="text-end">
+                      <form method="post" action="{% url 'cycles:rule_toggle' rule.pk %}" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">
+                          {% if rule.is_active %}Disable{% else %}Enable{% endif %}
+                        </button>
+                      </form>
+                    </td>
+                  {% endif %}
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="text-body-secondary small">No restrictive eligibility rules configured yet.</p>
+      {% endif %}
+
+      {% if rule_form %}
+        <hr>
+        <h3 class="h6 mb-3">Add Eligibility Rule</h3>
+        <form method="post" action="{% url 'cycles:rule_create' cycle.pk %}">
+          {% csrf_token %}
+          {% for field in rule_form %}
+            {% include "partials/_field.html" with field=field %}
+          {% endfor %}
+          <button type="submit" class="btn btn-outline-primary btn-sm">Add Rule</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

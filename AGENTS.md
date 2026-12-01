@@ -1,7 +1,7 @@
 # Repository Engineering Guidelines (`AGENTS.md`)
 
 ## Project Overview
-Hostel Management System (INT253 – Development With Django) built using modular **Django MVT**, **SQLite**, **Bootstrap 5**, **Vanilla JavaScript**, **WeasyPrint**, and **pytest / pytest-django**.
+Hostel Management System (INT253 – Development With Django) built using modular **Django MVT**, **SQLite**, **Bootstrap 5**, **Vanilla JavaScript**, and **pytest / pytest-django**.
 
 ## Fixed Architectural Constraints
 1. **No Redis, No Celery, No Task Queues:**
@@ -15,7 +15,6 @@ Hostel Management System (INT253 – Development With Django) built using modula
    - Respect SQLite limitations (no PostgreSQL-specific locking; enforce `PRAGMA foreign_keys=ON`). Never claim SQLite `CHECK` constraints can inspect related tables (enforce cross-table invariants such as approval-before-publication in backend services).
 3. **Frontend & Notifications:**
    - Use Django Templates + HTML5 + CSS3 + Bootstrap 5 + Vanilla JS.
-   - Use WeasyPrint for PDF allocation letters.
    - Use Django email (`django.core.mail`) and SQLite-persisted `Notification` models for notifications.
 4. **Exactly Three User Roles:**
    - `STUDENT`, `WARDEN`, `HOSTEL_ADMIN`. Never add extra roles (e.g., Chief Warden, Dean, System Administrator).

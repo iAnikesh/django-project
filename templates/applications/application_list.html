@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Applications{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 id="main-heading" tabindex="-1" class="h3 mb-1">
+      {% if user.role == "STUDENT" %}My Hostel Applications{% else %}Hostel Applications{% endif %}
+    </h1>
+    <p class="text-body-secondary mb-0">{{ total_applications }} application(s) visible.</p>
+  </div>
+  <a href="{% url 'cycles:list' %}" class="btn btn-outline-primary">View Cycles</a>
+</div>
+
+<div class="hms-card p-3 mb-4">
+  <search>
+    <form method="get" action="{% url 'applications:list' %}" class="row g-2 align-items-end">
+      <div class="col-12 col-md-5">
+        <label for="app-search-q" class="form-label fw-medium">Search applications</label>
+        <input
+          type="search"
+          id="app-search-q"
+          name="q"
+          value="{{ query }}"
+          class="form-control"
+          placeholder="Student username, student ID, or cycle"
+        >
+      </div>
+      <div class="col-12 col-md-4">
+        <label for="app-status-filter" class="form-label fw-medium">Status</label>
+        <select id="app-status-filter" name="status" class="form-select">
+          <option value="">All statuses</option>
+          {% for value, label in status_choices %}
+            <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-12 col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-outline-primary flex-grow-1">Filter</button>
+        <a href="{% url 'applications:list' %}" class="btn btn-outline-secondary">Reset</a>
+      </div>
+    </form>
+  </search>
+</div>
+
+<div class="hms-card p-3">
+  <div class="table-responsive table-scroll-region" tabindex="0" role="region" aria-labelledby="applications-table-caption">
+    <table class="table table-hover align-middle mb-0">
+      <caption id="applications-table-caption" class="visually-hidden">Hostel application records</caption>
+      <thead>
+        <tr>
+          <th scope="col">ID</th>
+          <th scope="col">Student</th>
+          <th scope="col">Cycle</th>
+          <th scope="col">Status</th>
+          <th scope="col">Documents</th>
+          <th scope="col">Submitted</th>
+          <th scope="col" class="text-end">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for app in page_obj %}
+          <tr>
+            <th scope="row">#{{ app.pk }}</th>
+            <td>{{ app.student.username }} ({{ app.student.student_profile.student_id }})</td>
+            <td>{{ app.cycle.name }}</td>
+            <td>
+              <span class="badge {% if app.status == 'ELIGIBLE' or app.status == 'ALLOCATED' %}text-bg-success{% elif app.status == 'INELIGIBLE' %}text-bg-danger{% else %}text-bg-primary{% endif %}">
+                {{ app.get_status_display }}
+              </span>
+            </td>
+            <td>
+              <span class="badge {% if app.document_verification_status == 'VERIFIED' %}text-bg-success{% elif app.document_verification_status == 'REJECTED' %}text-bg-danger{% else %}text-bg-warning{% endif %}">
+                {{ app.get_document_verification_status_display }}
+              </span>
+            </td>
+            <td>{{ app.submitted_at|date:"Y-m-d H:i" }}</td>
+            <td class="text-end">
+              <a href="{% url 'applications:detail' app.pk %}" class="btn btn-sm btn-outline-primary">Inspect</a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="7" class="text-center py-4 text-body-secondary">No applications found.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "partials/_pagination.html" %}
+</div>
+{% endblock %}

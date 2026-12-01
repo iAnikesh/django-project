@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+
+{% block title %}Draft #{{ draft.pk }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 id="main-heading" tabindex="-1" class="h3 mb-1">Allocation Draft #{{ draft.pk }} &middot; {{ draft.cycle.name }}</h1>
+    <p class="text-body-secondary mb-0">
+      Status: <strong>{{ draft.get_status_display }}</strong> &middot;
+      Run #{{ run.pk }} (Seed <code>{{ run.random_seed }}</code>, v{{ run.algorithm_version }})
+    </p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'allocation:draft_list' %}" class="btn btn-outline-secondary">All Drafts</a>
+    {% if draft.status == "DRAFT" %}
+      <form method="post" action="{% url 'review:start_review' draft.pk %}" class="d-inline">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-primary">Start Review</button>
+      </form>
+    {% endif %}
+    {% if user.role == "HOSTEL_ADMIN" %}
+      <a href="{% url 'allocation:run_list' %}" class="btn btn-outline-primary">Run History</a>
+    {% endif %}
+  </div>
+</div>
+
+{% if hostel_governance %}
+  <div class="hms-card p-4 mb-4">
+    <h2 class="h5 mb-3">Hostel Review, Approval &amp; Publication Governance</h2>
+    <p class="small text-body-secondary mb-3">
+      No draft hostel slice can be published without a recorded Warden approval. Published allocations are immutable.
+    </p>
+    <div class="row g-3">
+      {% for gov in hostel_governance %}
+        <div class="col-12 col-md-6">
+          <div class="border rounded p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <strong>{{ gov.hostel.name }} ({{ gov.hostel.code }})</strong>
+              {% if gov.publication %}
+                <span class="badge text-bg-success">Published</span>
+              {% elif gov.approval %}
+                <span class="badge text-bg-info">Approved by {{ gov.approval.approving_warden.username }}</span>
+              {% else %}
+                <span class="badge text-bg-warning">Awaiting Warden Approval</span>
+              {% endif %}
+            </div>
+
+            {% if gov.can_approve and approval_form %}
+              <form method="post" action="{% url 'review:approve' draft.pk gov.hostel.pk %}" class="mb-2">
+                {% csrf_token %}
+                <div class="mb-2">
+                  <label for="id_comments_{{ gov.hostel.pk }}" class="form-label small">Approval Comments (Optional)</label>
+                  <textarea id="id_comments_{{ gov.hostel.pk }}" name="comments" rows="2" class="form-control form-control-sm"></textarea>
+                </div>
+                <button type="submit" class="btn btn-sm btn-outline-primary">Approve {{ gov.hostel.code }} Draft</button>
+              </form>
+            {% endif %}
+
+            {% if gov.can_publish %}
+              <form method="post" action="{% url 'publication:publish' draft.pk gov.hostel.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-success">Publish Approved {{ gov.hostel.code }} Allocation</button>
+              </form>
+            {% endif %}
+
+            {% if gov.publication %}
+              <div class="small text-body-secondary">
+                Published by {{ gov.publication.published_by.username }} on {{ gov.publication.published_at|date:"Y-m-d H:i" }}.
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="hms-card hms-stat-card p-3">
+      <div class="small text-body-secondary">Visible Assignments</div>
+      <div class="fs-4 fw-semibold">{{ assignment_count }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="hms-card hms-stat-card p-3">
+      <div class="small text-body-secondary">Waitlisted (Run)</div>
+      <div class="fs-4 fw-semibold">{{ run.waitlisted_count }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="hms-card hms-stat-card p-3">
+      <div class="small text-body-secondary">Execution Mode</div>
+      <div class="fs-6 fw-semibold">{{ run.get_execution_mode_display }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="hms-card hms-stat-card p-3">
+      <div class="small text-body-secondary">Draft Governance</div>
+      <div class="fs-6 fw-semibold">{{ draft.get_status_display }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="hms-card p-3 mb-4">
+  <search>
+    <form method="get" action="{% url 'allocation:draft_detail' draft.pk %}" class="row g-2 align-items-end">
+      <div class="col-12 col-md-9">
+        <label for="draft-search-q" class="form-label fw-medium">Search assignments</label>
+        <input
+          type="search"
+          id="draft-search-q"
+          name="q"
+          value="{{ query }}"
+          class="form-control"
+          placeholder="Student username, student ID, hostel, or room"
+        >
+      </div>
+      <div class="col-12 col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-outline-primary flex-grow-1">Filter</button>
+        <a href="{% url 'allocation:draft_detail' draft.pk %}" class="btn btn-outline-secondary">Reset</a>
+      </div>
+    </form>
+  </search>
+</div>
+
+<div class="hms-card p-3 mb-4">
+  <h2 class="h5 px-2 pt-2 mb-3">Draft Bed Assignments &amp; Explanations</h2>
+  <div class="table-responsive table-scroll-region" tabindex="0" role="region" aria-labelledby="assignments-caption">
+    <table class="table table-hover align-middle mb-0">
+      <caption id="assignments-caption" class="visually-hidden">Generated bed assignments with scoring explanations</caption>
+      <thead>
+        <tr>
+          <th scope="col">Student</th>
+          <th scope="col">Hostel / Room / Bed</th>
+          <th scope="col">Score</th>
+          <th scope="col">Explanation</th>
+          {% if user.role == "WARDEN" %}<th scope="col" class="text-end">Override</th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in page_obj %}
+          <tr>
+            <th scope="row">
+              {{ item.application.student.username }}<br>
+              <span class="small fw-normal text-body-secondary">{{ item.application.student.student_profile.student_id }}</span>
+              {% if item.is_override %}<span class="badge text-bg-warning ms-1">Override</span>{% endif %}
+            </th>
+            <td>
+              <strong>{{ item.bed.room.floor.block.hostel.name }}</strong><br>
+              <span class="small text-body-secondary">
+                Block {{ item.bed.room.floor.block.name }} &middot; Room {{ item.bed.room.room_number }} &middot; Bed {{ item.bed.bed_number }}
+              </span>
+            </td>
+            <td><code>{{ item.total_score|floatformat:4 }}</code></td>
+            <td class="small">{{ item.explanation }}</td>
+            {% if user.role == "WARDEN" %}
+              <td class="text-end">
+                {% if item.bed.room.floor.block.hostel_id not in published_hostel_ids and draft.status != "PUBLISHED" %}
+                  <a href="{% url 'review:reassign' item.pk %}" class="btn btn-sm btn-outline-primary">Reassign Bed</a>
+                {% else %}
+                  <span class="badge text-bg-secondary">Immutable</span>
+                {% endif %}
+              </td>
+            {% endif %}
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="{% if user.role == 'WARDEN' %}5{% else %}4{% endif %}" class="text-center py-4 text-body-secondary">No assignments matched your filter.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "partials/_pagination.html" %}
+</div>
+
+{% if waitlist_entries %}
+  <div class="hms-card p-3">
+    <h2 class="h5 px-2 pt-2 mb-3">Ordered Waiting List (Unallocated Eligible Applicants)</h2>
+    <div class="table-responsive" tabindex="0" role="region" aria-label="Draft waiting list entries">
+      <table class="table table-sm align-middle mb-0">
+        <thead>
+          <tr>
+            <th scope="col">Position</th>
+            <th scope="col">Student</th>
+            <th scope="col">Status</th>
+            <th scope="col">Reason</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for wl in waitlist_entries %}
+            <tr>
+              <th scope="row">#{{ wl.position }}</th>
+              <td>{{ wl.application.student.username }} ({{ wl.application.student.student_profile.student_id }})</td>
+              <td><span class="badge text-bg-warning">{{ wl.get_status_display }}</span></td>
+              <td class="small">{{ wl.reason }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Send &amp; Manage Notifications{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 id="main-heading" tabindex="-1" class="h3 mb-1">Send &amp; Manage Alerts</h1>
+    <p class="text-body-secondary mb-0">
+      Synchronously store SQLite notifications and optionally dispatch Django email announcements.
+    </p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'notifications:inbox' %}" class="btn btn-outline-primary">My Inbox</a>
+    <a href="{% url 'accounts:admin_dashboard' %}" class="btn btn-outline-secondary">Back to Dashboard</a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-12 col-lg-5">
+    <section class="hms-card p-4" aria-labelledby="dispatch-heading">
+      <h2 id="dispatch-heading" class="h5 mb-3">Dispatch Announcement</h2>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger" role="alert">
+            {{ form.non_field_errors }}
+          </div>
+        {% endif %}
+
+        {% for field in form %}
+          <div class="mb-3">
+            {% if field.field.widget.input_type == "checkbox" %}
+              <div class="form-check">
+                {{ field }}
+                <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              </div>
+            {% else %}
+              <label for="{{ field.id_for_label }}" class="form-label fw-medium">{{ field.label }}</label>
+              {{ field }}
+            {% endif %}
+            {% if field.errors %}
+              <div class="text-danger small mt-1">{{ field.errors|join:", " }}</div>
+            {% endif %}
+          </div>
+        {% endfor %}
+
+        <button type="submit" class="btn btn-primary w-100">Send Notification</button>
+      </form>
+    </section>
+  </div>
+
+  <div class="col-12 col-lg-7">
+    <section class="hms-card p-4" aria-labelledby="recent-heading">
+      <h2 id="recent-heading" class="h5 mb-3">Recent Dispatched Notifications</h2>
+      <div class="table-responsive table-scroll-region" tabindex="0" role="region" aria-labelledby="recent-heading">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th scope="col">Sent At</th>
+              <th scope="col">Recipient</th>
+              <th scope="col">Category</th>
+              <th scope="col">Title</th>
+              <th scope="col">Email</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in recent_sent %}
+              <tr>
+                <td class="small">{{ item.created_at|date:"Y-m-d H:i" }}</td>
+                <td>{{ item.recipient.username }}</td>
+                <td><span class="badge text-bg-light border text-dark">{{ item.get_category_display }}</span></td>
+                <td>{{ item.title }}</td>
+                <td>{% if item.email_sent %}Sent{% else %}No{% endif %}</td>
+                <td>{% if item.is_read %}Read{% else %}Unread{% endif %}</td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="6" class="text-center py-4 text-body-secondary">No notifications have been sent yet.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

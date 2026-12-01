@@ -23,8 +23,8 @@ The Hostel Management System follows a **modular Django MVT (Model–View–Temp
 
 ## 4. Role-Based Access Control (RBAC)
 Exactly three roles exist in `accounts.UserRole`:
-1. `STUDENT` — Personal applications, documents, preferences, consent-gated compatibility questionnaire, own allocation result, waitlist position, PDF letter download, own notifications.
-2. `WARDEN` — Assigned-hostel inventory visibility/management, draft inspection, bed reassignments with mandatory override reasons, draft approval, publication of approved drafts, waitlist management/promotion, scoped occupancy reports and audit history.
+1. `STUDENT` — Personal applications, documents, preferences, consent-gated compatibility questionnaire, own published allocation result, waiting-list position, own notifications.
+2. `WARDEN` — Assigned-hostel inventory visibility/management, draft inspection, bed reassignments with mandatory override reasons, draft approval, publication of approved drafts, scoped waiting-list viewing, scoped occupancy reports, and audit history.
 3. `HOSTEL_ADMIN` — Global user/role administration, hostel inventory setup, warden assignment, cycle & policy configuration, document verification, allocation runs, system settings, global analytics & audit logs. Cannot bypass mandatory warden approval to publish a draft.
 
 ## 5. Modular Application Map (14 Apps)

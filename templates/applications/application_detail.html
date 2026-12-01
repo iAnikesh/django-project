@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+
+{% block title %}Application #{{ application.pk }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 id="main-heading" tabindex="-1" class="h3 mb-1">
+      Application #{{ application.pk }} &middot; {{ application.cycle.name }}
+    </h1>
+    <p class="text-body-secondary mb-0">
+      Applicant: <strong>{{ application.student.get_full_name|default:application.student.username }}</strong>
+      {% if profile %}({{ profile.student_id }} &middot; {{ profile.programme }}){% endif %}
+    </p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'applications:list' %}" class="btn btn-outline-secondary">Back to Applications</a>
+    {% if user.pk == application.student_id %}
+      <a href="{% url 'preferences:manage' application.pk %}" class="btn btn-outline-primary">Ranked Preferences</a>
+      <a href="{% url 'compatibility:questionnaire' application.pk %}" class="btn btn-primary">Compatibility Questionnaire</a>
+    {% endif %}
+    {% if user.role == "HOSTEL_ADMIN" %}
+      <form method="post" action="{% url 'eligibility:evaluate_application' application.pk %}" class="d-inline">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary">Re-evaluate Eligibility</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-12 col-md-4">
+    <div class="hms-card hms-stat-card p-3 h-100">
+      <div class="small text-body-secondary">Application Status</div>
+      <div class="fs-5 fw-semibold">{{ application.get_status_display }}</div>
+    </div>
+  </div>
+  <div class="col-12 col-md-4">
+    <div class="hms-card hms-stat-card p-3 h-100">
+      <div class="small text-body-secondary">Document Verification</div>
+      <div class="fs-5 fw-semibold">{{ application.get_document_verification_status_display }}</div>
+      {% if application.verified_by %}
+        <div class="small text-body-secondary">Reviewed by {{ application.verified_by.username }}</div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-12 col-md-4">
+    <div class="hms-card hms-stat-card p-3 h-100">
+      <div class="small text-body-secondary">Applicant Profile</div>
+      <div class="small fw-semibold">
+        {% if profile %}
+          Year {{ profile.year_of_study }} &middot; {{ profile.get_fee_category_display }} &middot; {{ profile.get_quota_category_display }}
+          {% if profile.requires_accessibility %}&middot; Accessibility Required{% endif %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-12 col-lg-6">
+    <div class="hms-card p-4 h-100">
+      <h2 class="h5 mb-3">Supporting Documents</h2>
+      {% if application.cycle.required_documents %}
+        <p class="small text-body-secondary">
+          Required for this cycle: <strong>{{ application.cycle.required_documents|join:", " }}</strong>
+        </p>
+      {% endif %}
+
+      {% if documents %}
+        <ul class="list-group list-group-flush mb-3">
+          {% for doc in documents %}
+            <li class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2">
+              <div>
+                <div class="fw-semibold">{{ doc.document_type }}</div>
+                <div class="small text-body-secondary">
+                  {{ doc.original_filename }} &middot; {{ doc.get_verification_status_display }}
+                </div>
+              </div>
+              <a href="{% url 'applications:download_document' doc.pk %}" class="btn btn-sm btn-outline-primary">Download</a>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="text-body-secondary small">No supporting documents uploaded yet.</p>
+      {% endif %}
+
+      {% if upload_form %}
+        <hr>
+        <h3 class="h6 mb-3">Upload Supporting Document</h3>
+        <datalist id="required-doc-suggestions">
+          {% for doc_name in application.cycle.required_documents %}
+            <option value="{{ doc_name }}"></option>
+          {% endfor %}
+        </datalist>
+        <form method="post" action="{% url 'applications:upload_document' application.pk %}" enctype="multipart/form-data">
+          {% csrf_token %}
+          {% for field in upload_form %}
+            {% include "partials/_field.html" with field=field %}
+          {% endfor %}
+          <button type="submit" class="btn btn-primary btn-sm">Upload Document</button>
+        </form>
+      {% endif %}
+
+      {% if verification_form %}
+        <hr>
+        <h3 class="h6 mb-3">Hostel Admin Document Verification</h3>
+        <form method="post" action="{% url 'applications:verify' application.pk %}">
+          {% csrf_token %}
+          {% for field in verification_form %}
+            {% include "partials/_field.html" with field=field %}
+          {% endfor %}
+          <button type="submit" class="btn btn-outline-primary btn-sm">Submit Verification Decision</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-6">
+    <div class="hms-card p-4 h-100">
+      <h2 class="h5 mb-3">Eligibility Evaluation Results</h2>
+      {% if latest_results %}
+        <div class="table-responsive" tabindex="0" role="region" aria-label="Latest eligibility rule evaluation outcomes">
+          <table class="table table-sm align-middle mb-0">
+            <thead>
+              <tr>
+                <th scope="col">Rule</th>
+                <th scope="col">Result</th>
+                <th scope="col">Explanation</th>
+                <th scope="col">Evaluated</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for res in latest_results %}
+                <tr>
+                  <th scope="row">{{ res.rule_name }}</th>
+                  <td>
+                    {% if res.passed %}
+                      <span class="badge text-bg-success">Pass</span>
+                    {% else %}
+                      <span class="badge text-bg-danger">Fail</span>
+                    {% endif %}
+                  </td>
+                  <td class="small">{{ res.explanation }}</td>
+                  <td class="small text-body-secondary">{{ res.evaluated_at|date:"Y-m-d H:i" }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="text-body-secondary mb-0">No eligibility evaluation records recorded yet.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mt-1">
+  <div class="col-12 col-lg-7">
+    <div class="hms-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h5 mb-0">Ranked Preferences</h2>
+        {% if preference and preference.is_locked %}
+          <span class="badge text-bg-secondary">Locked</span>
+        {% endif %}
+      </div>
+      <div class="row g-3">
+        <div class="col-md-4">
+          <h3 class="h6">Hostels</h3>
+          {% if hostel_prefs %}
+            <ol class="ps-3 mb-0">
+              {% for hp in hostel_prefs %}
+                <li>{{ hp.hostel.name }} ({{ hp.hostel.code }})</li>
+              {% endfor %}
+            </ol>
+          {% else %}
+            <p class="small text-body-secondary mb-0">None ranked.</p>
+          {% endif %}
+        </div>
+        <div class="col-md-4">
+          <h3 class="h6">Room Types</h3>
+          {% if preference and preference.ranked_room_types %}
+            <ol class="ps-3 mb-0">
+              {% for rt in preference.ranked_room_types %}
+                <li>{{ rt }}</li>
+              {% endfor %}
+            </ol>
+          {% else %}
+            <p class="small text-body-secondary mb-0">None ranked.</p>
+          {% endif %}
+        </div>
+        <div class="col-md-4">
+          <h3 class="h6">Roommate Requests</h3>
+          {% if roommate_prefs %}
+            <ol class="ps-3 mb-0">
+              {% for rp in roommate_prefs %}
+                <li>{{ rp.preferred_student.username }}</li>
+              {% endfor %}
+            </ol>
+          {% else %}
+            <p class="small text-body-secondary mb-0">None selected.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-5">
+    <div class="hms-card p-4 h-100">
+      <h2 class="h5 mb-2">Compatibility Questionnaire Privacy</h2>
+      {% if compat_completed %}
+        <p class="text-success fw-medium mb-1">Completed &amp; encrypted at rest (explicit consent recorded).</p>
+        <p class="small text-body-secondary mb-3">Consented: {{ compat_timestamp|date:"Y-m-d H:i" }}. Raw responses are never visible to other students.</p>
+      {% else %}
+        <p class="text-body-secondary mb-3">No compatibility questionnaire responses currently stored.</p>
+      {% endif %}
+      {% if user.pk == application.student_id %}
+        <a href="{% url 'compatibility:questionnaire' application.pk %}" class="btn btn-sm btn-outline-primary">
+          Manage Questionnaire &amp; Deletion
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
