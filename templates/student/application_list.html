@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Applications{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 id="main-heading" tabindex="-1" class="h3 mb-1">Hostel Applications</h1>
+    <p class="text-body-secondary mb-0">{{ total_applications }} application(s) visible.</p>
+  </div>
+  <a href="{% url 'accounts:dashboard' %}" class="btn btn-outline-secondary">Dashboard</a>
+</div>
+
+<div class="hms-card p-3 mb-4">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-12 col-md-5">
+      <label for="id_q" class="form-label fw-medium">Search</label>
+      <input type="search" id="id_q" name="q" value="{{ query }}" class="form-control" placeholder="Student, ID, or cycle">
+    </div>
+    <div class="col-12 col-md-4">
+      <label for="id_status" class="form-label fw-medium">Status</label>
+      <select id="id_status" name="status" class="form-select">
+        <option value="">All statuses</option>
+        {% for val, label in status_choices %}
+          <option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-12 col-md-3 d-flex gap-2">
+      <button type="submit" class="btn btn-outline-primary flex-grow-1">Filter</button>
+      <a href="{% url 'applications:list' %}" class="btn btn-outline-secondary">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="hms-card p-3">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>ID</th><th>Student</th><th>Cycle</th><th>Docs</th><th>Status</th><th class="text-end">Action</th></tr></thead>
+      <tbody>
+        {% for app in page_obj %}
+          <tr>
+            <td>#{{ app.pk }}</td>
+            <td>{{ app.student.username }} ({{ app.student.student_profile.student_id }})</td>
+            <td>{{ app.cycle.name }}</td>
+            <td>{{ app.get_document_verification_status_display }}</td>
+            <td><span class="badge text-bg-primary">{{ app.get_status_display }}</span></td>
+            <td class="text-end"><a href="{% url 'applications:detail' app.pk %}" class="btn btn-sm btn-outline-primary">Open</a></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="text-center text-body-secondary py-4">No applications found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "components/_pagination.html" %}
+</div>
+{% endblock %}

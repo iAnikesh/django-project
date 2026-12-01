@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Hostel Allocation Letter {{ letter_number }}</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; color: #1f2933; margin: 2rem; line-height: 1.5; }
+    .header { border-bottom: 2px solid #133b5c; padding-bottom: 0.75rem; margin-bottom: 1.5rem; }
+    .title { color: #133b5c; margin: 0; font-size: 1.4rem; }
+    table { width: 100%; border-collapse: collapse; margin: 1.25rem 0; }
+    th, td { border: 1px solid #d7e0ea; padding: 0.5rem 0.75rem; text-align: left; }
+    th { background: #f7f9fc; width: 32%; }
+    .no-print { margin-top: 1.5rem; }
+    @media print { .no-print { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1 class="title">Official Hostel Accommodation Allotment Letter</h1>
+    <p>Reference: <strong>{{ letter_number }}</strong> &middot; Cycle: {{ cycle.name }} ({{ cycle.academic_year }})</p>
+  </div>
+
+  <p>This certifies that the student below has been allotted official hostel accommodation following mandatory Warden review, approval, and publication.</p>
+
+  <table>
+    <tr><th>Student Name</th><td>{{ student.get_full_name|default:student.username }}</td></tr>
+    <tr><th>Username / Student ID</th><td>{{ student.username }} / {{ profile.student_id }}</td></tr>
+    <tr><th>Programme &amp; Year</th><td>{{ profile.programme }} (Year {{ profile.year_of_study }})</td></tr>
+    <tr><th>Hostel</th><td>{{ hostel.name }} ({{ hostel.code }})</td></tr>
+    <tr><th>Location</th><td>Block {{ bed.room.floor.block.name }}, Room {{ room.room_number }} ({{ room.get_room_type_display }}), Bed {{ bed.bed_number }}</td></tr>
+    <tr><th>Allocation Notes</th><td>{{ assignment.explanation }}</td></tr>
+  </table>
+
+  <p><strong>Issued by:</strong> Hostel Administration Directorate</p>
+
+  {% if printable_preview %}
+    <div class="no-print">
+      <button type="button" onclick="window.print()">Print / Save as PDF</button>
+    </div>
+  {% endif %}
+</body>
+</html>

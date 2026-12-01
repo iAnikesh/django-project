@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Waiting List{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 id="main-heading" tabindex="-1" class="h3 mb-1">Waiting List</h1>
+    <p class="text-body-secondary mb-0">{{ total_entries }} waiting-list entry(s) visible.</p>
+  </div>
+  <a href="{% url 'accounts:dashboard' %}" class="btn btn-outline-secondary">Dashboard</a>
+</div>
+
+<div class="hms-card p-3">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Pos</th>
+          <th>Cycle</th>
+          <th>Student</th>
+          <th>Status</th>
+          <th>Notes</th>
+          {% if user.role != "STUDENT" %}<th class="text-end">Manage</th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for entry in page_obj %}
+          <tr>
+            <th>#{{ entry.position }}</th>
+            <td>{{ entry.cycle.name }}</td>
+            <td>{{ entry.application.student.username }} ({{ entry.application.student.student_profile.student_id }})</td>
+            <td><span class="badge {% if entry.status == 'WAITING' %}text-bg-warning{% elif entry.status == 'PROMOTED' %}text-bg-success{% else %}text-bg-secondary{% endif %}">{{ entry.get_status_display }}</span></td>
+            <td class="small">{{ entry.notes }}</td>
+            {% if user.role != "STUDENT" %}
+              <td class="text-end">
+                {% if entry.status == "WAITING" %}
+                  {% if user.role == "WARDEN" and available_beds %}
+                    <form method="post" action="{% url 'allocation:waitlist_promote' entry.pk %}" class="d-inline-flex gap-1 align-items-center">
+                      {% csrf_token %}
+                      <select name="bed_id" class="form-select form-select-sm" style="max-width: 220px;" required>
+                        <option value="">Select available bed</option>
+                        {% for bed in available_beds %}
+                          <option value="{{ bed.pk }}">{{ bed.room.floor.block.hostel.code }} Rm {{ bed.room.room_number }} Bed {{ bed.bed_number }}</option>
+                        {% endfor %}
+                      </select>
+                      <button type="submit" class="btn btn-sm btn-success">Promote</button>
+                    </form>
+                  {% endif %}
+                  <form method="post" action="{% url 'allocation:waitlist_remove' entry.pk %}" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                  </form>
+                {% else %}
+                  —
+                {% endif %}
+              </td>
+            {% endif %}
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="text-center text-body-secondary py-4">No waiting-list records found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "components/_pagination.html" %}
+</div>
+{% endblock %}

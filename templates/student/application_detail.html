@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Application #{{ application.pk }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 id="main-heading" tabindex="-1" class="h3 mb-1">Application #{{ application.pk }} &middot; {{ application.cycle.name }}</h1>
+    <p class="text-body-secondary mb-0">
+      Student: <strong>{{ application.student.username }}</strong> ({{ application.student.student_profile.student_id }})
+      &middot; Status: <strong>{{ application.get_status_display }}</strong>
+      &middot; Docs: <strong>{{ application.get_document_verification_status_display }}</strong>
+    </p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    {% if user.pk == application.student_id %}
+      <a href="{% url 'applications:preferences' application.pk %}" class="btn btn-primary">Preferences</a>
+      <a href="{% url 'applications:compatibility' application.pk %}" class="btn btn-outline-primary">Compatibility Questionnaire</a>
+    {% endif %}
+    <a href="{% url 'applications:list' %}" class="btn btn-outline-secondary">All Applications</a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-12 col-lg-6">
+    <div class="hms-card p-4 mb-4">
+      <h2 class="h5 mb-3">Supporting Documents</h2>
+      <ul class="list-group list-group-flush mb-3">
+        {% for doc in documents %}
+          <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+            <div>
+              <strong>{{ doc.document_type }}</strong>
+              <div class="small text-body-secondary">{{ doc.original_filename }}</div>
+            </div>
+            <a href="{% url 'applications:download_document' doc.pk %}" class="btn btn-sm btn-outline-primary">Download</a>
+          </li>
+        {% empty %}
+          <li class="list-group-item px-0 text-body-secondary">No documents uploaded yet.</li>
+        {% endfor %}
+      </ul>
+      {% if upload_form %}
+        <form method="post" action="{% url 'applications:upload_document' application.pk %}" enctype="multipart/form-data">
+          {% csrf_token %}
+          {% for field in upload_form %}{% include "components/_field.html" with field=field %}{% endfor %}
+          <button type="submit" class="btn btn-primary btn-sm">Upload Document</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-6">
+    <div class="hms-card p-4 mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h5 mb-0">Eligibility Status</h2>
+        {% if user.role == "HOSTEL_ADMIN" %}
+          <form method="post" action="{% url 'applications:evaluate' application.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-outline-primary">Re-evaluate</button>
+          </form>
+        {% endif %}
+      </div>
+      {% if latest_result %}
+        <div class="alert {% if latest_result.passed %}alert-success{% else %}alert-warning{% endif %}">
+          <strong>{% if latest_result.passed %}ELIGIBLE{% else %}INELIGIBLE{% endif %}:</strong> {{ latest_result.summary }}
+        </div>
+        <ul class="list-group list-group-flush">
+          {% for chk in latest_result.details %}
+            <li class="list-group-item px-0 d-flex justify-content-between">
+              <span><strong>{{ chk.criterion }}:</strong> {{ chk.detail }}</span>
+              <span class="badge {% if chk.passed %}text-bg-success{% else %}text-bg-danger{% endif %}">{% if chk.passed %}Pass{% else %}Fail{% endif %}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="text-body-secondary mb-0">Not yet evaluated.</p>
+      {% endif %}
+    </div>
+
+    {% if verify_form %}
+      <div class="hms-card p-4 mb-4">
+        <h2 class="h5 mb-3">Admin Document Verification</h2>
+        <form method="post" action="{% url 'applications:verify' application.pk %}">
+          {% csrf_token %}
+          {% for field in verify_form %}{% include "components/_field.html" with field=field %}{% endfor %}
+          <button type="submit" class="btn btn-primary">Save Decision</button>
+        </form>
+      </div>
+    {% endif %}
+
+    <div class="hms-card p-4">
+      <h2 class="h5 mb-3">Preferences &amp; Compatibility Summary</h2>
+      <p class="small mb-1">
+        <strong>Hostel Choices:</strong>
+        {% if preference %}
+          {{ preference.preferred_hostel_1.name|default:"—" }},
+          {{ preference.preferred_hostel_2.name|default:"—" }},
+          {{ preference.preferred_hostel_3.name|default:"—" }}
+        {% else %}Not submitted{% endif %}
+      </p>
+      <p class="small mb-1">
+        <strong>Room Type:</strong> {% if preference %}{{ preference.get_preferred_room_type_display|default:"Any" }}{% else %}Not set{% endif %}
+      </p>
+      <p class="small mb-0">
+        <strong>Compatibility Questionnaire:</strong>
+        {% if compat_completed %}
+          <span class="badge text-bg-success">Completed (private responses hidden)</span>
+        {% else %}
+          <span class="badge text-bg-secondary">Not submitted</span>
+        {% endif %}
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

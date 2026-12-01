@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Hostel & Room Preferences{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 id="main-heading" tabindex="-1" class="h3 mb-1">Hostel &amp; Room Preferences</h1>
+    <p class="text-body-secondary mb-0">Application #{{ application.pk }} &middot; {{ application.cycle.name }}</p>
+  </div>
+  <a href="{% url 'applications:detail' application.pk %}" class="btn btn-outline-secondary">Back to Application</a>
+</div>
+
+<div class="hms-card p-4">
+  {% if is_locked %}
+    <div class="alert alert-warning">Preferences are locked and can no longer be edited.</div>
+  {% else %}
+    <form method="post">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+      <div class="row g-3">
+        {% for field in form %}
+          <div class="col-12 col-md-6">{% include "components/_field.html" with field=field %}</div>
+        {% endfor %}
+      </div>
+      <button type="submit" class="btn btn-primary mt-2">Save Preferences</button>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

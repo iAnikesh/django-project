@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Allocation Engine & Runs{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 id="main-heading" tabindex="-1" class="h3 mb-1">Allocation Engine &amp; Run History</h1>
+    <p class="text-body-secondary mb-0">Trigger deterministic allocation synchronously (or use <code>python manage.py run_allocation --cycle-id &lt;id&gt;</code>).</p>
+  </div>
+  <a href="{% url 'allocation:draft_list' %}" class="btn btn-outline-primary">All Drafts</a>
+</div>
+
+<div class="hms-card p-4 mb-4">
+  <h2 class="h5 mb-3">Execute Synchronous Allocation Run</h2>
+  <form method="post" class="row g-3 align-items-end">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="col-12"><div class="alert alert-danger mb-0">{{ form.non_field_errors }}</div></div>{% endif %}
+    <div class="col-12 col-md-5">{% include "components/_field.html" with field=form.cycle %}</div>
+    <div class="col-12 col-md-4">{% include "components/_field.html" with field=form.random_seed %}</div>
+    <div class="col-12 col-md-3 mb-3">
+      <button type="submit" class="btn btn-primary w-100">Generate Draft</button>
+    </div>
+  </form>
+</div>
+
+<div class="hms-card p-3">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Run</th><th>Cycle</th><th>Mode</th><th>Seed</th><th>Status</th><th>Assigned / Waitlisted</th><th class="text-end">Draft</th></tr></thead>
+      <tbody>
+        {% for run in page_obj %}
+          <tr>
+            <td>#{{ run.pk }}</td>
+            <td>{{ run.cycle.name }}</td>
+            <td>{{ run.get_execution_mode_display }}</td>
+            <td><code>{{ run.random_seed }}</code></td>
+            <td><span class="badge {% if run.status == 'COMPLETED' %}text-bg-success{% elif run.status == 'FAILED' %}text-bg-danger{% else %}text-bg-secondary{% endif %}">{{ run.get_status_display }}</span></td>
+            <td>{{ run.allocated_count }} / {{ run.waitlisted_count }}</td>
+            <td class="text-end">
+              {% if run.draft %}<a href="{% url 'allocation:draft_detail' run.draft.pk %}" class="btn btn-sm btn-outline-primary">Open Draft</a>{% else %}—{% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7" class="text-center text-body-secondary py-4">No runs executed yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "components/_pagination.html" %}
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Allocation Drafts{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 id="main-heading" tabindex="-1" class="h3 mb-0">Allocation Drafts</h1>
+  <a href="{% url 'accounts:dashboard' %}" class="btn btn-outline-secondary">Dashboard</a>
+</div>
+<div class="hms-card p-3">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Draft</th><th>Cycle</th><th>Status</th><th>Seed</th><th>Created</th><th class="text-end">Action</th></tr></thead>
+      <tbody>
+        {% for d in page_obj %}
+          <tr>
+            <td>#{{ d.pk }}</td>
+            <td>{{ d.cycle.name }}</td>
+            <td><span class="badge text-bg-primary">{{ d.get_status_display }}</span></td>
+            <td><code>{{ d.allocation_run.random_seed }}</code></td>
+            <td>{{ d.created_at|date:"Y-m-d H:i" }}</td>
+            <td class="text-end"><a href="{% url 'allocation:draft_detail' d.pk %}" class="btn btn-sm btn-outline-primary">Review</a></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="text-center text-body-secondary py-4">No drafts available.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "components/_pagination.html" %}
+</div>
+{% endblock %}

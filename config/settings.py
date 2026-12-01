@@ -29,21 +29,12 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    # Domain modular applications (14 apps)
-    "accounts.apps.AccountsConfig",
-    "inventory.apps.InventoryConfig",
-    "cycles.apps.CyclesConfig",
-    "applications.apps.ApplicationsConfig",
-    "eligibility.apps.EligibilityConfig",
-    "preferences.apps.PreferencesConfig",
-    "compatibility.apps.CompatibilityConfig",
-    "allocation.apps.AllocationConfig",
-    "review.apps.ReviewConfig",
-    "waitlist.apps.WaitlistConfig",
-    "publication.apps.PublicationConfig",
-    "audit.apps.AuditConfig",
-    "notifications.apps.NotificationsConfig",
-    "analytics.apps.AnalyticsConfig",
+    # 5 focused domain applications
+    "apps.accounts.apps.AccountsConfig",
+    "apps.hostel.apps.HostelConfig",
+    "apps.applications.apps.ApplicationsConfig",
+    "apps.allocation.apps.AllocationConfig",
+    "apps.notifications.apps.NotificationsConfig",
 ]
 
 MIDDLEWARE = [
@@ -68,7 +59,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
-                "notifications.context_processors.unread_notifications",
+                "apps.notifications.context_processors.unread_notifications",
             ],
         },
     },
@@ -110,7 +101,7 @@ MEDIA_ROOT = BASE_DIR / "media"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-# Session-based authentication & security defaults
+# Session-based auth & cookie hardening
 LOGIN_URL = "accounts:login"
 LOGIN_REDIRECT_URL = "accounts:dashboard"
 LOGOUT_REDIRECT_URL = "accounts:login"
@@ -122,17 +113,22 @@ CSRF_COOKIE_SAMESITE = "Lax"
 SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = "DENY"
 
-# Synchronous Django email configuration (no Celery / no Redis)
+# Synchronous Django email (console backend in local dev)
 EMAIL_BACKEND = os.environ.get(
     "DJANGO_EMAIL_BACKEND",
     "django.core.mail.backends.console.EmailBackend",
 )
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "hostel-office@university.edu")
 
-# Encryption key placeholder for Phase 4 compatibility questionnaire
-QUESTIONNAIRE_ENCRYPTION_KEY = os.environ.get("QUESTIONNAIRE_ENCRYPTION_KEY", "")
+# Shared defaults for academic allocation scoring and seed
+DEFAULT_ALLOCATION_SEED = 42
+ALLOCATION_WEIGHTS = {
+    "hostel_preference": 0.45,
+    "room_preference": 0.30,
+    "roommate_compatibility": 0.25,
+}
 
-# Bootstrap 5 message alert classes
+# Bootstrap 5 message tag classes
 MESSAGE_TAGS = {
     message_constants.DEBUG: "secondary",
     message_constants.INFO: "info",

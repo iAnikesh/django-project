@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Allocation Cycles{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 id="main-heading" tabindex="-1" class="h3 mb-1">Allocation Cycles</h1>
+    <p class="text-body-secondary mb-0">{{ total_cycles }} cycle(s) available.</p>
+  </div>
+  <div class="d-flex gap-2">
+    {% if user.role == "HOSTEL_ADMIN" %}
+      <a href="{% url 'hostel:cycle_create' %}" class="btn btn-primary">Create Cycle</a>
+    {% endif %}
+    <a href="{% url 'accounts:dashboard' %}" class="btn btn-outline-secondary">Dashboard</a>
+  </div>
+</div>
+
+<div class="row g-3">
+  {% for c in page_obj %}
+    <div class="col-12 col-md-6">
+      <div class="hms-card p-4 h-100 d-flex flex-column justify-content-between">
+        <div>
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <h2 class="h5 mb-0">{{ c.name }}</h2>
+            <span class="badge text-bg-primary">{{ c.get_status_display }}</span>
+          </div>
+          <p class="small text-body-secondary mb-2">{{ c.academic_year }} &middot; {{ c.opening_date|date:"Y-m-d" }} to {{ c.closing_date|date:"Y-m-d" }}</p>
+          <p class="small mb-3">Years {{ c.min_year_of_study }}–{{ c.max_year_of_study }}{% if c.eligible_programmes %} &middot; Programmes: {{ c.eligible_programmes }}{% endif %}</p>
+        </div>
+        <div class="d-flex gap-2">
+          <a href="{% url 'hostel:cycle_detail' c.pk %}" class="btn btn-sm btn-outline-primary">View Cycle</a>
+          {% if user.role == "HOSTEL_ADMIN" %}
+            <a href="{% url 'hostel:cycle_edit' c.pk %}" class="btn btn-sm btn-outline-secondary">Edit</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <div class="col-12"><div class="hms-card p-4 text-center text-body-secondary">No allocation cycles found.</div></div>
+  {% endfor %}
+</div>
+{% include "components/_pagination.html" %}
+{% endblock %}

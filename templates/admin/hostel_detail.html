@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}{{ hostel.name }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 id="main-heading" tabindex="-1" class="h3 mb-1">{{ hostel.name }} ({{ hostel.code }})</h1>
+    <p class="text-body-secondary mb-0">
+      {{ hostel.get_hostel_type_display }} &middot; Total {{ bed_counts.total }} beds
+      ({{ bed_counts.available }} available, {{ bed_counts.allocated }} allocated, {{ bed_counts.maintenance }} maintenance)
+    </p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    {% if user.role == "HOSTEL_ADMIN" %}
+      <a href="{% url 'hostel:block_create' hostel.pk %}" class="btn btn-primary">Add Block</a>
+      <a href="{% url 'hostel:hostel_edit' hostel.pk %}" class="btn btn-outline-secondary">Edit Hostel</a>
+    {% endif %}
+    <a href="{% url 'hostel:hostel_list' %}" class="btn btn-outline-secondary">All Hostels</a>
+  </div>
+</div>
+
+<div class="hms-card p-3 mb-4">
+  <strong>Assigned Wardens:</strong>
+  {% if wardens %}
+    {% for wa in wardens %}<span class="badge text-bg-light border text-dark me-1">{{ wa.warden.username }}</span>{% endfor %}
+  {% else %}
+    <span class="text-body-secondary">None assigned yet.</span>
+  {% endif %}
+</div>
+
+{% for block in blocks %}
+  <div class="hms-card p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2 class="h5 mb-0">Block {{ block.name }} ({{ block.get_gender_restriction_display }})</h2>
+      {% if user.role == "HOSTEL_ADMIN" %}
+        <a href="{% url 'hostel:floor_create' block.pk %}" class="btn btn-sm btn-outline-primary">Add Floor</a>
+      {% endif %}
+    </div>
+    {% for floor in block.floors.all %}
+      <div class="border rounded p-3 mb-3">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <strong>{% if floor.floor_number == 0 %}Ground Floor{% else %}Floor {{ floor.floor_number }}{% endif %}</strong>
+          {% if user.role == "HOSTEL_ADMIN" %}
+            <a href="{% url 'hostel:room_create' floor.pk %}" class="btn btn-sm btn-outline-primary">Add Room</a>
+          {% endif %}
+        </div>
+        {% if floor.rooms.all %}
+          <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+              <thead>
+                <tr><th>Room</th><th>Type / Cap</th><th>Gender</th><th>Beds</th><th class="text-end">Actions</th></tr>
+              </thead>
+              <tbody>
+                {% for room in floor.rooms.all %}
+                  <tr>
+                    <td>
+                      <strong>{{ room.room_number }}</strong>
+                      {% if room.is_accessible %}<span class="badge text-bg-info">Accessible</span>{% endif %}
+                      {% if not room.is_active %}<span class="badge text-bg-secondary">Inactive</span>{% endif %}
+                    </td>
+                    <td>{{ room.get_room_type_display }} (cap {{ room.capacity }})</td>
+                    <td>{{ room.effective_gender_restriction }}</td>
+                    <td>
+                      {% for bed in room.beds.all %}
+                        <a href="{% url 'hostel:bed_edit' bed.pk %}" class="badge text-decoration-none {% if bed.status == 'AVAILABLE' %}text-bg-success{% elif bed.status == 'ALLOCATED' %}text-bg-primary{% else %}text-bg-warning text-dark{% endif %} me-1">
+                          {{ bed.bed_number }}: {{ bed.get_status_display }}
+                        </a>
+                      {% empty %}
+                        <span class="text-body-secondary small">No beds</span>
+                      {% endfor %}
+                    </td>
+                    <td class="text-end">
+                      <a href="{% url 'hostel:bed_create' room.pk %}" class="btn btn-sm btn-outline-success">Add Bed</a>
+                      <a href="{% url 'hostel:room_edit' room.pk %}" class="btn btn-sm btn-outline-secondary">Edit Room</a>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="small text-body-secondary mb-0">No rooms on this floor yet.</p>
+        {% endif %}
+      </div>
+    {% empty %}
+      <p class="text-body-secondary mb-0">No floors added yet.</p>
+    {% endfor %}
+  </div>
+{% empty %}
+  <div class="hms-card p-4 text-center text-body-secondary">No blocks added yet.</div>
+{% endfor %}
+{% endblock %}

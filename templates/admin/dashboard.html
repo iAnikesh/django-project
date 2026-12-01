@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Hostel Admin Dashboard{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 id="main-heading" tabindex="-1" class="h3 mb-1">Hostel Admin Dashboard</h1>
+    <p class="text-body-secondary mb-0">System-wide hostels, beds, cycles, users, and allocation governance.</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'allocation:run_list' %}" class="btn btn-primary">Allocation Engine</a>
+    <a href="{% url 'applications:list' %}" class="btn btn-outline-primary">Verify Applications ({{ stats.pending_verification }} pending)</a>
+    <a href="{% url 'hostel:hostel_list' %}" class="btn btn-outline-primary">Manage Hostels</a>
+    <a href="{% url 'hostel:cycle_list' %}" class="btn btn-outline-primary">Allocation Cycles</a>
+    <a href="{% url 'notifications:manage' %}" class="btn btn-outline-secondary">Send Alerts</a>
+    <a href="{% url 'notifications:inbox' %}" class="btn btn-outline-secondary">Inbox{% if unread_notifications_count %} ({{ unread_notifications_count }}){% endif %}</a>
+    <a href="{% url 'hostel:warden_assignments' %}" class="btn btn-outline-secondary">Assign Wardens</a>
+    <a href="{% url 'accounts:user_list' %}" class="btn btn-outline-secondary">Users &amp; Roles</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="hms-card hms-stat-card p-3">
+      <div class="small text-body-secondary">Total Users</div>
+      <div class="fs-4 fw-semibold">{{ stats.total_users }}</div>
+      <div class="small text-body-secondary">{{ stats.student_count }} students &middot; {{ stats.warden_count }} wardens</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="hms-card hms-stat-card p-3">
+      <div class="small text-body-secondary">Hostels &amp; Beds</div>
+      <div class="fs-4 fw-semibold">{{ stats.hostel_count }} hostels</div>
+      <div class="small text-body-secondary">{{ stats.available_beds }} / {{ stats.total_beds }} beds available</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="hms-card hms-stat-card p-3">
+      <div class="small text-body-secondary">Open Cycles</div>
+      <div class="fs-4 fw-semibold">{{ stats.open_cycles }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="hms-card hms-stat-card p-3">
+      <div class="small text-body-secondary">Admins</div>
+      <div class="fs-4 fw-semibold">{{ stats.admin_count }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="hms-card p-4">
+  <h2 class="h5 mb-3">System-Wide Hostel Occupancy</h2>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Hostel</th><th>Type</th><th>Total</th><th>Allocated</th><th>Available</th><th>Occupancy</th></tr></thead>
+      <tbody>
+        {% for row in occupancy_rows %}
+          <tr>
+            <td><a href="{% url 'hostel:hostel_detail' row.hostel.pk %}">{{ row.hostel.name }} ({{ row.hostel.code }})</a></td>
+            <td>{{ row.hostel.get_hostel_type_display }}</td>
+            <td>{{ row.total }}</td>
+            <td>{{ row.allocated }}</td>
+            <td>{{ row.available }}</td>
+            <td>{{ row.occupancy_pct }}%</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="text-center text-body-secondary py-3">No hostels configured yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

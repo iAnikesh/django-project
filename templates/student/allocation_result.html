@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}My Allocation Results{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 id="main-heading" tabindex="-1" class="h3 mb-1">Published Hostel Allocation Results</h1>
+    <p class="text-body-secondary mb-0">Official results appear only after mandatory Warden approval and publication.</p>
+  </div>
+  <a href="{% url 'accounts:student_dashboard' %}" class="btn btn-outline-secondary">Dashboard</a>
+</div>
+
+{% if published_assignments %}
+  <div class="row g-4">
+    {% for item in published_assignments %}
+      <div class="col-12 col-lg-6">
+        <div class="hms-card p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 mb-0">{{ item.draft.cycle.name }}</h2>
+            <span class="badge text-bg-success">Published</span>
+          </div>
+          <dl class="row mb-3">
+            <dt class="col-4 text-body-secondary">Hostel</dt><dd class="col-8 fw-semibold">{{ item.bed.room.floor.block.hostel.name }} ({{ item.bed.room.floor.block.hostel.code }})</dd>
+            <dt class="col-4 text-body-secondary">Location</dt><dd class="col-8">Block {{ item.bed.room.floor.block.name }}, Room {{ item.bed.room.room_number }}, Bed {{ item.bed.bed_number }}</dd>
+            <dt class="col-4 text-body-secondary">Score</dt><dd class="col-8"><code>{{ item.score|floatformat:4 }}</code></dd>
+          </dl>
+          <p class="small text-body-secondary mb-3">{{ item.explanation }}</p>
+          <a href="{% url 'allocation:letter_pdf' item.pk %}" class="btn btn-sm btn-primary">Download Allocation Letter (PDF)</a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="hms-card p-4 text-body-secondary">
+    No published hostel allocation is available yet.
+  </div>
+{% endif %}
+{% endblock %}

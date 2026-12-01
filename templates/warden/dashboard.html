@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Warden Dashboard{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 id="main-heading" tabindex="-1" class="h3 mb-1">Warden Dashboard</h1>
+    <p class="text-body-secondary mb-0">Assigned hostel inventory, allocation review, approvals, and waiting-list management.</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'allocation:draft_list' %}" class="btn btn-primary">Review Drafts</a>
+    <a href="{% url 'allocation:waitlist_list' %}" class="btn btn-outline-primary">Waiting List</a>
+    <a href="{% url 'hostel:hostel_list' %}" class="btn btn-outline-primary">Assigned Hostels</a>
+    <a href="{% url 'applications:list' %}" class="btn btn-outline-primary">Applications ({{ application_count }})</a>
+    <a href="{% url 'notifications:inbox' %}" class="btn btn-outline-secondary">Notifications{% if unread_notifications_count %} ({{ unread_notifications_count }}){% endif %}</a>
+    <a href="{% url 'allocation:audit_list' %}" class="btn btn-outline-secondary">Audit Log</a>
+    <a href="{% url 'accounts:profile' %}" class="btn btn-outline-secondary">My Profile</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-12 col-md-4">
+    <div class="hms-card hms-stat-card p-3">
+      <div class="small text-body-secondary">Assigned Hostels</div>
+      <div class="fs-4 fw-semibold">{{ hostel_count }}</div>
+    </div>
+  </div>
+  <div class="col-12 col-md-4">
+    <div class="hms-card hms-stat-card p-3">
+      <div class="small text-body-secondary">Total Beds</div>
+      <div class="fs-4 fw-semibold">{{ total_beds }}</div>
+    </div>
+  </div>
+  <div class="col-12 col-md-4">
+    <div class="hms-card hms-stat-card p-3">
+      <div class="small text-body-secondary">Available Beds</div>
+      <div class="fs-4 fw-semibold">{{ available_beds }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="hms-card p-4">
+  <h2 class="h5 mb-3">Assigned Hostel Occupancy</h2>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Hostel</th><th>Total</th><th>Allocated</th><th>Available</th><th>Occupancy</th><th class="text-end">Action</th></tr></thead>
+      <tbody>
+        {% for row in occupancy_rows %}
+          <tr>
+            <td><strong>{{ row.hostel.name }}</strong> ({{ row.hostel.code }})</td>
+            <td>{{ row.total }}</td>
+            <td>{{ row.allocated }}</td>
+            <td>{{ row.available }}</td>
+            <td>{{ row.occupancy_pct }}%</td>
+            <td class="text-end"><a href="{% url 'hostel:hostel_detail' row.hostel.pk %}" class="btn btn-sm btn-outline-primary">Inspect</a></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="text-center text-body-secondary py-3">No hostels assigned yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,40 +1,35 @@
 {% extends "base.html" %}
-
 {% block title %}Sign In{% endblock %}
-
 {% block content %}
 <div class="row justify-content-center py-4">
   <div class="col-12 col-md-7 col-lg-5">
-    <div class="hms-card p-4 p-md-5">
-      <h1 id="main-heading" tabindex="-1" class="h3 mb-2">{{ system_settings.institution_name }}</h1>
-      <p class="text-body-secondary mb-4">Sign in to your Student, Warden, or Hostel Admin account.</p>
-
-      {% if form.non_field_errors %}
-        <div class="alert alert-danger" role="alert">
-          {{ form.non_field_errors|join:", " }}
-        </div>
-      {% endif %}
-
-      <form method="post" action="{% url 'accounts:login' %}" aria-labelledby="main-heading">
+    <div class="hms-card p-4">
+      <h1 id="main-heading" tabindex="-1" class="h3 mb-1">Sign in</h1>
+      <p class="text-body-secondary mb-4">Access your Student, Warden, or Hostel Admin workspace.</p>
+      <form method="post" novalidate>
         {% csrf_token %}
-        {% if next %}
-          <input type="hidden" name="next" value="{{ next }}">
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
         {% endif %}
-
-        {% include "partials/_field.html" with field=form.username %}
-        {% include "partials/_field.html" with field=form.password %}
-
-        <div class="d-grid mt-4">
-          <button type="submit" class="btn btn-primary">Sign in</button>
+        {% include "components/_field.html" with field=form.username %}
+        <div class="mb-3">
+          <label class="form-label fw-medium" for="{{ form.password.id_for_label }}">
+            {{ form.password.label }} <span class="text-danger">*</span>
+          </label>
+          <div class="input-group">
+            {{ form.password }}
+            <button type="button" class="btn btn-outline-secondary" data-toggle-password="{{ form.password.id_for_label }}" aria-pressed="false">
+              <span data-toggle-label>Show</span>
+            </button>
+          </div>
+          {% if form.password.errors %}<div class="text-danger small mt-1">{{ form.password.errors|join:", " }}</div>{% endif %}
         </div>
+        <button type="submit" class="btn btn-primary w-100">Sign in</button>
       </form>
-
-      {% if system_settings.allow_student_registration %}
-        <hr class="my-4">
-        <p class="mb-0 text-center small">
-          New student? <a href="{% url 'accounts:register' %}">Create a Student account</a>
-        </p>
-      {% endif %}
+      <p class="small text-body-secondary text-center mt-3 mb-0">
+        New student? <a href="{% url 'accounts:register' %}">Create a student account</a>
+      </p>
     </div>
   </div>
 </div>

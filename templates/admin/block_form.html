@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Add Block{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 id="main-heading" tabindex="-1" class="h3 mb-0">Add Block to {{ hostel.name }}</h1>
+  <a href="{% url 'hostel:hostel_detail' hostel.pk %}" class="btn btn-outline-secondary">Back</a>
+</div>
+<div class="hms-card p-4">
+  <form method="post">
+    {% csrf_token %}
+    {% for field in form %}{% include "components/_field.html" with field=field %}{% endfor %}
+    <button type="submit" class="btn btn-primary">Add Block</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Apply for {{ cycle.name }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 id="main-heading" tabindex="-1" class="h3 mb-0">Apply: {{ cycle.name }}</h1>
+  <a href="{% url 'hostel:cycle_list' %}" class="btn btn-outline-secondary">Back</a>
+</div>
+<div class="hms-card p-4">
+  {% if accepting %}
+    <p class="small text-body-secondary">Required documents for this cycle: <strong>{{ cycle.required_documents|join:", "|default:"None required" }}</strong></p>
+    <form method="post">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+      {% for field in form %}{% include "components/_field.html" with field=field %}{% endfor %}
+      <button type="submit" class="btn btn-primary">Submit Application</button>
+    </form>
+  {% else %}
+    <div class="alert alert-warning mb-0">This cycle is not currently accepting new applications.</div>
+  {% endif %}
+</div>
+{% endblock %}

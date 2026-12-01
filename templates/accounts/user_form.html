@@ -1,80 +1,45 @@
 {% extends "base.html" %}
-
-{% block title %}{% if mode == "create" %}Create User{% else %}Edit User{% endif %}{% endblock %}
-
+{% block title %}{% if mode == 'create' %}Create User{% else %}Edit User{% endif %}{% endblock %}
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-  <div>
-    <h1 id="main-heading" tabindex="-1" class="h3 mb-1">
-      {% if mode == "create" %}Create User Account{% else %}Edit User: {{ target_user.username }}{% endif %}
-    </h1>
-    <p class="text-body-secondary mb-0">Role assignment is restricted to Hostel Admin (Student, Warden, Hostel Admin).</p>
-  </div>
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 id="main-heading" tabindex="-1" class="h3 mb-0">
+    {% if mode == 'create' %}Create User Account{% else %}Edit User: {{ target_user.username }}{% endif %}
+  </h1>
   <a href="{% url 'accounts:user_list' %}" class="btn btn-outline-secondary">Back to Users</a>
 </div>
 
 <div class="hms-card p-4">
-  {% if form.non_field_errors %}
-    <div class="alert alert-danger" role="alert">
-      {{ form.non_field_errors|join:", " }}
-    </div>
-  {% endif %}
-
-  <form method="post" aria-labelledby="main-heading">
+  <form method="post">
     {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+    {% endif %}
+    <div class="row g-3">
+      <div class="col-12 col-md-4">{% include "components/_field.html" with field=form.username %}</div>
+      <div class="col-12 col-md-4">{% include "components/_field.html" with field=form.email %}</div>
+      <div class="col-12 col-md-4">{% include "components/_field.html" with field=form.role %}</div>
+      <div class="col-12 col-md-4">{% include "components/_field.html" with field=form.first_name %}</div>
+      <div class="col-12 col-md-4">{% include "components/_field.html" with field=form.last_name %}</div>
+      <div class="col-12 col-md-4">{% include "components/_field.html" with field=form.phone_number %}</div>
+      <div class="col-12 col-md-6">{% include "components/_field.html" with field=form.password %}</div>
+      <div class="col-12 col-md-6 pt-md-4">{% include "components/_field.html" with field=form.is_active %}</div>
+    </div>
 
-    <fieldset class="mb-4">
-      <legend class="h5 mb-3">Account &amp; Role</legend>
-      <div class="row">
-        {% if mode == "create" %}
-          <div class="col-md-4">{% include "partials/_field.html" with field=form.username %}</div>
-        {% endif %}
-        <div class="col-md-4">{% include "partials/_field.html" with field=form.email %}</div>
-        <div class="col-md-4">{% include "partials/_field.html" with field=form.role %}</div>
+    <div id="student-profile-section" class="border-top pt-3 mt-3">
+      <h2 class="h6 mb-3">Student Profile Details (Required when Role is Student)</h2>
+      <div class="row g-3">
+        <div class="col-12 col-md-4">{% include "components/_field.html" with field=form.student_id %}</div>
+        <div class="col-12 col-md-4">{% include "components/_field.html" with field=form.programme %}</div>
+        <div class="col-12 col-md-4">{% include "components/_field.html" with field=form.year_of_study %}</div>
+        <div class="col-12 col-md-4">{% include "components/_field.html" with field=form.gender %}</div>
+        <div class="col-12 col-md-4">{% include "components/_field.html" with field=form.quota_category %}</div>
+        <div class="col-12 col-md-4 pt-md-4">{% include "components/_field.html" with field=form.requires_accessibility %}</div>
       </div>
-      <div class="row">
-        <div class="col-md-4">{% include "partials/_field.html" with field=form.first_name %}</div>
-        <div class="col-md-4">{% include "partials/_field.html" with field=form.last_name %}</div>
-        <div class="col-md-4">{% include "partials/_field.html" with field=form.phone_number %}</div>
-      </div>
-      {% if mode == "create" %}
-        <div class="row">
-          <div class="col-md-6">{% include "partials/_field.html" with field=form.password %}</div>
-        </div>
-      {% endif %}
-      {% include "partials/_field.html" with field=form.is_active %}
-    </fieldset>
+    </div>
 
-    <fieldset id="student-profile-section" class="mb-4 border-top pt-3">
-      <legend class="h5 mb-3">Student Profile Fields</legend>
-      <div class="row">
-        <div class="col-md-4">{% include "partials/_field.html" with field=form.student_id %}</div>
-        <div class="col-md-5">{% include "partials/_field.html" with field=form.programme %}</div>
-        <div class="col-md-3">{% include "partials/_field.html" with field=form.year_of_study %}</div>
-      </div>
-      <div class="row">
-        <div class="col-md-4">{% include "partials/_field.html" with field=form.gender %}</div>
-        <div class="col-md-4">{% include "partials/_field.html" with field=form.fee_category %}</div>
-        <div class="col-md-4">{% include "partials/_field.html" with field=form.quota_category %}</div>
-      </div>
-      {% include "partials/_field.html" with field=form.requires_accessibility %}
-      {% include "partials/_field.html" with field=form.accessibility_notes %}
-    </fieldset>
-
-    <fieldset id="warden-profile-section" class="mb-4 border-top pt-3">
-      <legend class="h5 mb-3">Warden Profile Fields</legend>
-      <div class="row">
-        <div class="col-md-4">{% include "partials/_field.html" with field=form.employee_id %}</div>
-        <div class="col-md-4">{% include "partials/_field.html" with field=form.department %}</div>
-        <div class="col-md-4">{% include "partials/_field.html" with field=form.office_location %}</div>
-      </div>
-    </fieldset>
-
-    <div class="d-flex justify-content-end gap-2">
+    <div class="mt-4 d-flex gap-2">
+      <button type="submit" class="btn btn-primary">{% if mode == 'create' %}Create User{% else %}Save Changes{% endif %}</button>
       <a href="{% url 'accounts:user_list' %}" class="btn btn-outline-secondary">Cancel</a>
-      <button type="submit" class="btn btn-primary">
-        {% if mode == "create" %}Create User{% else %}Save Changes{% endif %}
-      </button>
     </div>
   </form>
 </div>

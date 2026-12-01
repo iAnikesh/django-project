@@ -1,0 +1,145 @@
+{% with view_name=request.resolver_match.view_name %}
+<nav class="navbar navbar-expand-lg navbar-dark hms-navbar" aria-label="Primary navigation">
+  <div class="container">
+    <a class="navbar-brand fw-semibold d-flex align-items-center gap-2 text-nowrap" href="{% url 'accounts:dashboard' %}">
+      <span>HostelMS</span>
+      {% if user.is_authenticated %}
+        <span class="badge text-bg-light text-dark fw-normal">{{ user.get_role_display }}</span>
+      {% endif %}
+    </a>
+    <button
+      class="navbar-toggler"
+      type="button"
+      data-bs-toggle="collapse"
+      data-bs-target="#mainNavbar"
+      aria-controls="mainNavbar"
+      aria-expanded="false"
+      aria-label="Toggle navigation"
+    >
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="mainNavbar">
+      {% if user.is_authenticated %}
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-lg-1">
+          <li class="nav-item">
+            <a class="nav-link text-nowrap" href="{% url 'accounts:dashboard' %}" {% if "dashboard" in view_name %}aria-current="page"{% endif %}>Dashboard</a>
+          </li>
+
+          {% if user.role == "STUDENT" %}
+            <li class="nav-item">
+              <a class="nav-link text-nowrap" href="{% url 'hostel:cycle_list' %}" {% if "cycle_" in view_name %}aria-current="page"{% endif %}>Cycles</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link text-nowrap" href="{% url 'applications:list' %}" {% if "applications:" in view_name %}aria-current="page"{% endif %}>Applications</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link text-nowrap" href="{% url 'allocation:student_results' %}" {% if view_name == "allocation:student_results" %}aria-current="page"{% endif %}>My Allocation</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link text-nowrap" href="{% url 'allocation:waitlist_list' %}" {% if "waitlist" in view_name %}aria-current="page"{% endif %}>Waitlist</a>
+            </li>
+          {% elif user.role == "WARDEN" %}
+            <li class="nav-item">
+              <a class="nav-link text-nowrap" href="{% url 'hostel:hostel_list' %}" {% if "hostel_" in view_name or "block_" in view_name or "floor_" in view_name or "room_" in view_name or "bed_" in view_name %}aria-current="page"{% endif %}>Hostels</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link text-nowrap" href="{% url 'applications:list' %}" {% if "applications:" in view_name %}aria-current="page"{% endif %}>Applications</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link text-nowrap" href="{% url 'allocation:draft_list' %}" {% if "draft_" in view_name %}aria-current="page"{% endif %}>Drafts</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link text-nowrap" href="{% url 'allocation:waitlist_list' %}" {% if "waitlist" in view_name %}aria-current="page"{% endif %}>Waitlist</a>
+            </li>
+          {% elif user.role == "HOSTEL_ADMIN" %}
+            <li class="nav-item dropdown">
+              <button
+                type="button"
+                class="nav-link dropdown-toggle text-nowrap {% if 'hostel:' in view_name %}active{% endif %}"
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
+              >
+                Hostels
+              </button>
+              <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="{% url 'hostel:hostel_list' %}">Manage Hostels</a></li>
+                <li><a class="dropdown-item" href="{% url 'hostel:cycle_list' %}">Allocation Cycles</a></li>
+                <li><a class="dropdown-item" href="{% url 'hostel:warden_assignments' %}">Assign Wardens</a></li>
+              </ul>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link text-nowrap" href="{% url 'applications:list' %}" {% if "applications:" in view_name %}aria-current="page"{% endif %}>Applications</a>
+            </li>
+            <li class="nav-item dropdown">
+              <button
+                type="button"
+                class="nav-link dropdown-toggle text-nowrap {% if 'allocation:' in view_name %}active{% endif %}"
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
+              >
+                Allocation
+              </button>
+              <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="{% url 'allocation:run_list' %}">Allocation Engine</a></li>
+                <li><a class="dropdown-item" href="{% url 'allocation:draft_list' %}">Drafts &amp; Review</a></li>
+                <li><a class="dropdown-item" href="{% url 'allocation:waitlist_list' %}">Waiting List</a></li>
+                <li><a class="dropdown-item" href="{% url 'allocation:audit_list' %}">Audit Log</a></li>
+              </ul>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link text-nowrap" href="{% url 'accounts:user_list' %}" {% if "user_" in view_name %}aria-current="page"{% endif %}>Users</a>
+            </li>
+          {% endif %}
+        </ul>
+
+        <div class="d-flex flex-wrap flex-lg-nowrap align-items-center gap-2 ms-lg-3">
+          <a
+            class="btn btn-outline-light btn-sm d-inline-flex align-items-center gap-1 text-nowrap"
+            href="{% url 'notifications:inbox' %}"
+            {% if view_name == "notifications:inbox" %}aria-current="page"{% endif %}
+          >
+            <span>Inbox</span>
+            {% if unread_notifications_count %}
+              <span class="badge rounded-pill text-bg-warning text-dark">{{ unread_notifications_count }}</span>
+            {% endif %}
+          </a>
+
+          <div class="dropdown">
+            <button
+              type="button"
+              class="btn btn-outline-light btn-sm dropdown-toggle text-nowrap"
+              data-bs-toggle="dropdown"
+              aria-expanded="false"
+            >
+              {{ user.username }}
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" href="{% url 'accounts:profile' %}">My Profile</a></li>
+              {% if user.role == "WARDEN" %}
+                <li><a class="dropdown-item" href="{% url 'allocation:audit_list' %}">Audit Log</a></li>
+              {% elif user.role == "HOSTEL_ADMIN" %}
+                <li><a class="dropdown-item" href="{% url 'notifications:manage' %}">Send Alerts</a></li>
+              {% endif %}
+            </ul>
+          </div>
+
+          <form method="post" action="{% url 'accounts:logout' %}" class="m-0">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-light btn-sm text-nowrap">Sign out</button>
+          </form>
+        </div>
+      {% else %}
+        <ul class="navbar-nav ms-auto mb-2 mb-lg-0 gap-1">
+          <li class="nav-item">
+            <a class="nav-link text-nowrap" href="{% url 'accounts:login' %}" {% if view_name == "accounts:login" %}aria-current="page"{% endif %}>Sign in</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link text-nowrap" href="{% url 'accounts:register' %}" {% if view_name == "accounts:register" %}aria-current="page"{% endif %}>Student Register</a>
+          </li>
+        </ul>
+      {% endif %}
+    </div>
+  </div>
+</nav>
+{% endwith %}

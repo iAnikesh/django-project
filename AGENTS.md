@@ -1,25 +1,20 @@
 # Repository Engineering Guidelines (`AGENTS.md`)
 
 ## Project Overview
-Hostel Management System (INT253 – Development With Django) built using modular **Django MVT**, **SQLite**, **Bootstrap 5**, **Vanilla JavaScript**, and **pytest / pytest-django**.
+Hostel Management System (INT253 – Development With Django) built with a simplified **5-app Django MVT** architecture (`apps/accounts`, `apps/hostel`, `apps/applications`, `apps/allocation`, `apps/notifications`), **SQLite**, **Bootstrap 5**, **Vanilla JavaScript**, **WeasyPrint** (PDF letters), Django email, and **Django `TestCase`**.
 
-## Fixed Architectural Constraints
-1. **No Redis, No Celery, No Task Queues:**
-   - Do **not** install Redis, Celery, Kombu, or any message broker or task queue.
-   - All normal business operations run **synchronously** through Django service modules.
-   - Large-dataset allocation runs outside HTTP requests use Django management commands (`python manage.py run_allocation --cycle-id <id>`), tracking progress, status, errors, and completion timestamps in `AllocationRun` and guaranteeing no partial allocation records on failure.
-   - Do not claim that synchronous operations are asynchronous. Keep service boundaries clean and modular.
-2. **Backend & Database:**
-   - Use Python + Django + Django ORM + Django Forms + Django session-based authentication + SQLite.
-   - Do **not** introduce React, Vite, Django REST Framework (DRF), or JWT.
-   - Respect SQLite limitations (no PostgreSQL-specific locking; enforce `PRAGMA foreign_keys=ON`). Never claim SQLite `CHECK` constraints can inspect related tables (enforce cross-table invariants such as approval-before-publication in backend services).
-3. **Frontend & Notifications:**
-   - Use Django Templates + HTML5 + CSS3 + Bootstrap 5 + Vanilla JS.
-   - Use Django email (`django.core.mail`) and SQLite-persisted `Notification` models for notifications.
-4. **Exactly Three User Roles:**
-   - `STUDENT`, `WARDEN`, `HOSTEL_ADMIN`. Never add extra roles (e.g., Chief Warden, Dean, System Administrator).
-   - Enforce all authorization in backend views, services, and permission helpers (never rely on UI hiding alone).
-   - `HOSTEL_ADMIN` cannot bypass mandatory warden approval when publishing allocation drafts.
-5. **Phased Development Workflow:**
-   - Implement in approved phases following the 10-step verification cycle (plan, file inventory, code, migrations, `manage.py check`, `pytest`, fixes, integration verification, docs update, report).
-   - Never create non-functional buttons or hardcode demo results.
+## Architectural Constraints
+1. **No Redis, Celery, Brokers, or SPA Frameworks:**
+   - Do **not** use Redis, Celery, Kombu, message brokers, React, Vite, DRF, or JWT.
+   - Standard operations run **synchronously** in Django services/views (`transaction.atomic()` for multi-model state changes).
+   - Large batch allocations outside HTTP run synchronously via `python manage.py run_allocation --cycle-id <id>`, recording status, seed, timestamps, and error details in `AllocationRun` without leaving partial allocation records on failure.
+2. **Database & SQLite:**
+   - Enable `PRAGMA foreign_keys = ON` on SQLite connections via `config/db.py`.
+   - Enforce cross-table invariants (e.g., mandatory Warden `Approval` before draft publication) in transactional Python services rather than SQLite cross-table `CHECK` triggers.
+3. **Exactly Three User Roles:**
+   - `STUDENT`, `WARDEN`, `HOSTEL_ADMIN`. Never introduce additional roles.
+   - Enforce RBAC in backend decorators (`apps/accounts/permissions.py`), querysets, and service guards (`403` on unauthorized access).
+   - `HOSTEL_ADMIN` cannot self-approve drafts or bypass mandatory Warden approval prior to publication.
+4. **Simplicity & Maintainability:**
+   - Keep logic clear and undergraduate-readable across the 5 domain apps inside `apps/`.
+   - Verify every stage with `manage.py check`, `manage.py makemigrations --check --dry-run`, `manage.py migrate`, and `manage.py test`.

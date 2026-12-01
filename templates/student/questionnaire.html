@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Roommate Compatibility Questionnaire{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 id="main-heading" tabindex="-1" class="h3 mb-1">Roommate Compatibility Questionnaire</h1>
+    <p class="text-body-secondary mb-0">Private lifestyle preferences used strictly for normalized compatibility scoring.</p>
+  </div>
+  <a href="{% url 'applications:detail' application.pk %}" class="btn btn-outline-secondary">Back to Application</a>
+</div>
+
+<div class="hms-card p-4 mb-4">
+  {% if is_editable %}
+    <form method="post">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+      {% for field in form %}{% include "components/_field.html" with field=field %}{% endfor %}
+      <button type="submit" class="btn btn-primary">Save Questionnaire</button>
+    </form>
+  {% else %}
+    <div class="alert alert-info mb-0">Cycle window closed; responses cannot be modified.</div>
+  {% endif %}
+</div>
+
+{% if existing %}
+  <div class="hms-card p-4 border-danger">
+    <h2 class="h6 text-danger mb-2">Delete Stored Responses</h2>
+    <p class="small text-body-secondary mb-3">You may permanently delete your questionnaire responses at any time.</p>
+    <form method="post" action="{% url 'applications:compatibility_delete' application.pk %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-sm btn-outline-danger">Delete My Compatibility Data</button>
+    </form>
+  </div>
+{% endif %}
+{% endblock %}

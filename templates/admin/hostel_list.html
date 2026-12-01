@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Hostels{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 id="main-heading" tabindex="-1" class="h3 mb-1">Hostel Inventory</h1>
+    <p class="text-body-secondary mb-0">{{ total_hostels }} hostel(s) visible to your role.</p>
+  </div>
+  <div class="d-flex gap-2">
+    {% if user.role == "HOSTEL_ADMIN" %}
+      <a href="{% url 'hostel:hostel_create' %}" class="btn btn-primary">Add Hostel</a>
+      <a href="{% url 'hostel:warden_assignments' %}" class="btn btn-outline-primary">Assign Wardens</a>
+    {% endif %}
+    <a href="{% url 'accounts:dashboard' %}" class="btn btn-outline-secondary">Dashboard</a>
+  </div>
+</div>
+
+<div class="hms-card p-3 mb-4">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-12 col-md-9">
+      <label for="id_q" class="form-label fw-medium">Search hostels</label>
+      <input type="search" id="id_q" name="q" value="{{ query }}" class="form-control" placeholder="Name or code">
+    </div>
+    <div class="col-12 col-md-3 d-flex gap-2">
+      <button type="submit" class="btn btn-outline-primary flex-grow-1">Search</button>
+      <a href="{% url 'hostel:hostel_list' %}" class="btn btn-outline-secondary">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="row g-3">
+  {% for h in page_obj %}
+    <div class="col-12 col-md-6 col-lg-4">
+      <div class="hms-card p-4 h-100 d-flex flex-column justify-content-between">
+        <div>
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <h2 class="h5 mb-0">{{ h.name }}</h2>
+            <span class="badge text-bg-primary">{{ h.code }}</span>
+          </div>
+          <p class="small text-body-secondary mb-2">{{ h.get_hostel_type_display }} &middot; {% if h.is_active %}Active{% else %}Inactive{% endif %}</p>
+          <p class="small mb-3">{{ h.block_count }} block(s), {{ h.room_count }} room(s), {{ h.available_bed_count }}/{{ h.bed_count }} beds available.</p>
+        </div>
+        <div class="d-flex gap-2">
+          <a href="{% url 'hostel:hostel_detail' h.pk %}" class="btn btn-sm btn-primary">Manage Inventory</a>
+          {% if user.role == "HOSTEL_ADMIN" %}
+            <a href="{% url 'hostel:hostel_edit' h.pk %}" class="btn btn-sm btn-outline-secondary">Edit</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <div class="col-12"><div class="hms-card p-4 text-center text-body-secondary">No hostels found.</div></div>
+  {% endfor %}
+</div>
+{% include "components/_pagination.html" %}
+{% endblock %}
