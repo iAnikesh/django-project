@@ -92,7 +92,7 @@ def application_detail_view(request, application_id: int):
     assert_can_view_application(request.user, application)
     latest_result = application.eligibility_results.first()
     upload_form = (
-        DocumentUploadForm()
+        DocumentUploadForm(cycle=application.cycle)
         if request.user.pk == application.student_id and application.cycle.is_accepting_applications()
         else None
     )
@@ -125,7 +125,7 @@ def document_upload_view(request, application_id: int):
     if application.student_id != request.user.pk:
         raise PermissionDenied("Students may only upload documents to their own applications.")
 
-    form = DocumentUploadForm(request.POST, request.FILES)
+    form = DocumentUploadForm(request.POST, request.FILES, cycle=application.cycle)
     if form.is_valid():
         try:
             upload_application_document(

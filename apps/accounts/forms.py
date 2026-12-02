@@ -4,7 +4,7 @@ from django.contrib.auth import authenticate
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 
-from apps.accounts.models import Gender, QuotaCategory, StudentProfile, User, UserRole
+from apps.accounts.models import Gender, PROGRAMME_CHOICES, QuotaCategory, StudentProfile, User, UserRole
 
 
 def apply_bootstrap_classes(form: forms.BaseForm) -> None:
@@ -62,7 +62,7 @@ class StudentRegistrationForm(forms.Form):
     last_name = forms.CharField(max_length=150)
     phone_number = forms.CharField(max_length=20, required=False)
     student_id = forms.CharField(label="Student ID", max_length=32)
-    programme = forms.CharField(max_length=100, help_text="Example: B.Tech CSE, MCA, MBA")
+    programme = forms.ChoiceField(choices=PROGRAMME_CHOICES, help_text="Select your academic programme.")
     year_of_study = forms.IntegerField(min_value=1, max_value=10, initial=1)
     gender = forms.ChoiceField(choices=Gender.choices)
     quota_category = forms.ChoiceField(choices=QuotaCategory.choices, initial=QuotaCategory.GENERAL)
@@ -148,7 +148,7 @@ class AdminUserForm(forms.Form):
     )
     # Student profile fields
     student_id = forms.CharField(max_length=32, required=False)
-    programme = forms.CharField(max_length=100, required=False)
+    programme = forms.ChoiceField(choices=PROGRAMME_CHOICES, required=False)
     year_of_study = forms.IntegerField(min_value=1, max_value=10, required=False, initial=1)
     gender = forms.ChoiceField(choices=Gender.choices, required=False, initial=Gender.OTHER)
     quota_category = forms.ChoiceField(choices=QuotaCategory.choices, required=False, initial=QuotaCategory.GENERAL)
@@ -157,6 +157,11 @@ class AdminUserForm(forms.Form):
     def __init__(self, *args, target_user: User | None = None, **kwargs):
         self.target_user = target_user
         super().__init__(*args, **kwargs)
+        existing_prog = (
+            getattr(getattr(target_user, "student_profile", None), "programme", "") or ""
+        ).strip()
+        if existing_prog and existing_prog not in {val for val, _ in PROGRAMME_CHOICES}:
+            self.fields["programme"].choices = [*PROGRAMME_CHOICES, (existing_prog, existing_prog)]
         if target_user is not None:
             self.fields["username"].disabled = True
         else:

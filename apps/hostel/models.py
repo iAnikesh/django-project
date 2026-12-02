@@ -33,6 +33,27 @@ class RoomType(models.TextChoices):
     TRIPLE = "TRIPLE", "Triple"
 
 
+DOCUMENT_TYPE_CHOICES = [
+    ("", "Select document type..."),
+    ("Student ID Card", "Student ID Card"),
+    ("Fee Receipt", "Fee Receipt"),
+    ("Medical Certificate", "Medical Certificate"),
+    ("Address Proof", "Address Proof"),
+    ("Admission Letter", "Admission Letter"),
+    ("Category / Quota Certificate", "Category / Quota Certificate"),
+]
+
+CYCLE_REQUIRED_DOCUMENT_CHOICES = [
+    ("", "None required"),
+    *(item for item in DOCUMENT_TYPE_CHOICES if item[0]),
+    ("Student ID Card, Fee Receipt", "Student ID Card & Fee Receipt"),
+    (
+        "Student ID Card, Fee Receipt, Admission Letter",
+        "Student ID Card, Fee Receipt & Admission Letter",
+    ),
+]
+
+
 class BedStatus(models.TextChoices):
     AVAILABLE = "AVAILABLE", "Available"
     ALLOCATED = "ALLOCATED", "Allocated"

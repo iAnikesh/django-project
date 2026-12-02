@@ -32,6 +32,22 @@ class QuotaCategory(models.TextChoices):
     PWD = "PWD", "Persons with Disabilities (PwD)"
 
 
+PROGRAMME_CHOICES = [
+    ("", "Select programme..."),
+    ("B.Tech CSE", "B.Tech CSE"),
+    ("B.Tech ECE", "B.Tech ECE"),
+    ("B.Tech EE", "B.Tech EE"),
+    ("B.Tech ME", "B.Tech ME"),
+    ("MCA", "MCA"),
+    ("MBA", "MBA"),
+    ("M.Tech", "M.Tech"),
+    ("B.Sc", "B.Sc"),
+    ("M.Sc", "M.Sc"),
+    ("BA", "BA"),
+    ("Other", "Other"),
+]
+
+
 class UserManager(BaseUserManager):
     """Manager enforcing default STUDENT role and HOSTEL_ADMIN superusers."""
 

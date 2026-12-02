@@ -169,3 +169,16 @@ class AccountsFoundationAndAuthTests(TestCase):
         self.admin.refresh_from_db()
         self.assertEqual(self.admin.role, UserRole.HOSTEL_ADMIN)
         self.assertContains(edit_resp, "Cannot demote or deactivate the last active Hostel Admin")
+
+    def test_programme_renders_as_dropdown_in_registration_and_user_forms(self):
+        reg_page = self.client.get(reverse("accounts:register"))
+        self.assertEqual(reg_page.status_code, 200)
+        self.assertContains(reg_page, '<select name="programme"')
+        self.assertContains(reg_page, "B.Tech CSE")
+        self.assertContains(reg_page, "MCA")
+        self.assertContains(reg_page, "MBA")
+
+        self.client.force_login(self.admin)
+        create_page = self.client.get(reverse("accounts:user_create"))
+        self.assertEqual(create_page.status_code, 200)
+        self.assertContains(create_page, '<select name="programme"')

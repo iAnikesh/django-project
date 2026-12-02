@@ -123,7 +123,7 @@ def floor_create_view(request, block_id: int):
         floor = form.save()
         messages.success(request, f"Added floor {floor.floor_number} to '{block.name}'.")
         return redirect("hostel:hostel_detail", hostel_id=block.hostel_id)
-    return render(request, "admin/floor_form.html", {"form": form, "block": block})
+    return render(request, "admin/floor_form.html", {"form": form, "hostel_block": block})
 
 
 @hostel_admin_required

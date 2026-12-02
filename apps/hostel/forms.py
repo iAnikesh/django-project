@@ -3,8 +3,17 @@ from django import forms
 from django.core.exceptions import ValidationError
 
 from apps.accounts.forms import apply_bootstrap_classes
-from apps.accounts.models import QuotaCategory, User, UserRole
-from apps.hostel.models import AllocationCycle, Bed, BedStatus, Block, Floor, Hostel, Room
+from apps.accounts.models import PROGRAMME_CHOICES, QuotaCategory, User, UserRole
+from apps.hostel.models import (
+    AllocationCycle,
+    Bed,
+    BedStatus,
+    Block,
+    CYCLE_REQUIRED_DOCUMENT_CHOICES,
+    Floor,
+    Hostel,
+    Room,
+)
 
 
 class HostelForm(forms.ModelForm):
@@ -112,10 +121,11 @@ class WardenAssignmentForm(forms.Form):
 class AllocationCycleForm(forms.ModelForm):
     """Single clean form configuring cycle dates, eligibility criteria, required docs, and quota caps."""
 
-    required_documents_text = forms.CharField(
-        label="Required Documents (comma-separated)",
+    required_documents_text = forms.ChoiceField(
+        label="Required Documents",
+        choices=CYCLE_REQUIRED_DOCUMENT_CHOICES,
         required=False,
-        help_text="Example: Student ID Card, Fee Receipt",
+        help_text="Select required student document(s) for this cycle.",
     )
     quota_reserved = forms.IntegerField(label="Reserved Quota Seats (0 = no cap)", min_value=0, required=False)
     quota_international = forms.IntegerField(label="International Quota Seats (0 = no cap)", min_value=0, required=False)
@@ -144,8 +154,14 @@ class AllocationCycleForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.preset_programmes = [val for val, _ in PROGRAMME_CHOICES if val and val != "Other"]
         if self.instance and self.instance.pk:
-            self.fields["required_documents_text"].initial = ", ".join(self.instance.required_documents or [])
+            existing_docs = ", ".join(self.instance.required_documents or [])
+            doc_choices = list(CYCLE_REQUIRED_DOCUMENT_CHOICES)
+            if existing_docs and existing_docs not in {val for val, _ in doc_choices}:
+                doc_choices.append((existing_docs, existing_docs))
+            self.fields["required_documents_text"].choices = doc_choices
+            self.fields["required_documents_text"].initial = existing_docs
             quotas = self.instance.quota_limits or {}
             self.fields["quota_reserved"].initial = quotas.get(QuotaCategory.RESERVED, 0)
             self.fields["quota_international"].initial = quotas.get(QuotaCategory.INTERNATIONAL, 0)

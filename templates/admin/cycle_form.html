@@ -13,6 +13,16 @@
       {% for field in form %}
         <div class="col-12 {% if field.name != 'description' %}col-md-6{% endif %}">
           {% include "components/_field.html" with field=field %}
+          {% if field.name == 'eligible_programmes' %}
+            <div class="mb-3">
+              <select class="form-select form-select-sm" data-append-target="{{ field.id_for_label }}" aria-label="Add programme preset">
+                <option value="">+ Add programme from dropdown...</option>
+                {% for prog in form.preset_programmes %}
+                  <option value="{{ prog }}">{{ prog }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          {% endif %}
         </div>
       {% endfor %}
     </div>

@@ -321,7 +321,7 @@ class CompleteWorkflowHttpIntegrationTest(TestCase):
                 "opening_date": str(today - timedelta(days=1)),
                 "closing_date": str(today + timedelta(days=10)),
                 "status": CycleStatus.OPEN,
-                "required_documents_text": "ID Card",
+                "required_documents_text": "Student ID Card",
                 "min_year_of_study": 1,
                 "max_year_of_study": 5,
                 "require_document_verification": "on",
@@ -354,7 +354,7 @@ class CompleteWorkflowHttpIntegrationTest(TestCase):
         pdf_file = SimpleUploadedFile("idcard.pdf", b"%PDF-1.4\n%valid\n", content_type="application/pdf")
         self.client.post(
             reverse("applications:upload_document", args=[app.pk]),
-            {"document_type": "ID Card", "file": pdf_file},
+            {"document_type": "Student ID Card", "file": pdf_file},
         )
         self.client.post(
             reverse("applications:preferences", args=[app.pk]),

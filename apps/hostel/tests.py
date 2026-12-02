@@ -62,6 +62,19 @@ class HostelAndCycleTests(TestCase):
         with self.assertRaises(IntegrityError):
             Floor.objects.create(block=block, floor_number=0)
 
+    def test_floor_create_view_get_and_post_without_block_shadowing(self):
+        block = Block.objects.create(hostel=self.boys_hostel, name="North Wing", gender_restriction=GenderRestriction.MALE)
+        self.client.force_login(self.admin)
+
+        get_resp = self.client.get(reverse("hostel:floor_create", args=[block.pk]))
+        self.assertEqual(get_resp.status_code, 200)
+        self.assertContains(get_resp, "Add Floor to Block North Wing")
+        self.assertContains(get_resp, reverse("hostel:hostel_detail", args=[self.boys_hostel.pk]))
+
+        post_resp = self.client.post(reverse("hostel:floor_create", args=[block.pk]), {"floor_number": 1}, follow=True)
+        self.assertEqual(post_resp.status_code, 200)
+        self.assertTrue(Floor.objects.filter(block=block, floor_number=1).exists())
+
     def test_warden_scoped_strictly_to_assigned_hostel(self):
         self.assertEqual(list(get_authorized_hostels(self.warden_a)), [self.boys_hostel])
         assert_can_access_hostel(self.warden_a, self.boys_hostel)
@@ -79,6 +92,10 @@ class HostelAndCycleTests(TestCase):
     def test_cycle_creation_and_visibility(self):
         today = timezone.localdate()
         self.client.force_login(self.admin)
+        cycle_page = self.client.get(reverse("hostel:cycle_create"))
+        self.assertContains(cycle_page, 'data-append-target="id_eligible_programmes"')
+        self.assertContains(cycle_page, '<select name="required_documents_text"')
+        self.assertContains(cycle_page, "Student ID Card")
         resp = self.client.post(
             reverse("hostel:cycle_create"),
             {
@@ -87,7 +104,7 @@ class HostelAndCycleTests(TestCase):
                 "opening_date": str(today - timedelta(days=1)),
                 "closing_date": str(today + timedelta(days=7)),
                 "status": CycleStatus.OPEN,
-                "required_documents_text": "ID Card, Fee Receipt",
+                "required_documents_text": "Student ID Card, Fee Receipt",
                 "eligible_programmes": "B.Tech CSE",
                 "min_year_of_study": 1,
                 "max_year_of_study": 4,
@@ -98,7 +115,7 @@ class HostelAndCycleTests(TestCase):
         )
         self.assertEqual(resp.status_code, 200)
         cycle = AllocationCycle.objects.get(name="Autumn 2026")
-        self.assertEqual(cycle.required_documents, ["ID Card", "Fee Receipt"])
+        self.assertEqual(cycle.required_documents, ["Student ID Card", "Fee Receipt"])
         self.assertEqual(cycle.quota_limits, {"RESERVED": 10})
         self.assertTrue(cycle.is_accepting_applications())
 

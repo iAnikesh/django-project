@@ -5,7 +5,7 @@ from django.core.exceptions import ValidationError
 from apps.accounts.forms import apply_bootstrap_classes
 from apps.accounts.models import Gender, User, UserRole
 from apps.applications.models import VerificationStatus, validate_uploaded_document
-from apps.hostel.models import Hostel, HostelType, RoomType
+from apps.hostel.models import DOCUMENT_TYPE_CHOICES, Hostel, HostelType, RoomType
 
 
 class ApplicationCreateForm(forms.Form):
@@ -21,18 +21,33 @@ class ApplicationCreateForm(forms.Form):
 
 
 class DocumentUploadForm(forms.Form):
-    document_type = forms.CharField(
+    """Upload supporting documents using dropdown document types synced with cycle requirements."""
+
+    document_type = forms.ChoiceField(
         label="Document Type",
-        max_length=100,
-        help_text="Example: ID Card, Fee Receipt, Medical Certificate",
+        choices=DOCUMENT_TYPE_CHOICES,
+        help_text="Select the document you are uploading.",
     )
     file = forms.FileField(
         label="File (PDF, JPG, PNG — max 5 MB)",
         widget=forms.ClearableFileInput(attrs={"accept": ".pdf,.jpg,.jpeg,.png"}),
     )
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, cycle=None, **kwargs):
         super().__init__(*args, **kwargs)
+        choices = list(DOCUMENT_TYPE_CHOICES)
+        known = {val.lower() for val, _ in choices if val}
+        extra_docs = []
+        if cycle is not None:
+            for doc_name in cycle.required_documents or []:
+                clean_name = (doc_name or "").strip()
+                if clean_name and clean_name.lower() not in known:
+                    extra_docs.append((clean_name, clean_name))
+                    known.add(clean_name.lower())
+        elif "id card" not in known:
+            extra_docs.append(("ID Card", "ID Card"))
+        if extra_docs:
+            self.fields["document_type"].choices = [choices[0], *extra_docs, *choices[1:]]
         apply_bootstrap_classes(self)
 
     def clean_file(self):

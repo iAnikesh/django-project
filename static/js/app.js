@@ -22,4 +22,23 @@
     roleSelect.addEventListener("change", syncSection);
     syncSection();
   }
+
+  // Append selected preset values into comma-separated cycle inputs
+  document.querySelectorAll("[data-append-target]").forEach((select) => {
+    select.addEventListener("change", () => {
+      const val = select.value.trim();
+      const target = document.getElementById(select.getAttribute("data-append-target"));
+      if (!val || !target) return;
+      const existing = target.value
+        .split(",")
+        .map((item) => item.trim())
+        .filter(Boolean);
+      const lower = existing.map((item) => item.toLowerCase());
+      if (!lower.includes(val.toLowerCase())) {
+        existing.push(val);
+        target.value = existing.join(", ");
+      }
+      select.value = "";
+    });
+  });
 })();

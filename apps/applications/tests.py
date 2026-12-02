@@ -158,3 +158,10 @@ class ApplicationsDocumentsEligibilityTests(TestCase):
         self.client.post(reverse("applications:compatibility_delete", args=[app1.pk]))
         app1.refresh_from_db()
         self.assertIsNone(getattr(app1, "compatibility_response", None))
+
+        # Document upload form renders Document Type as a dropdown with Student ID Card and cycle docs
+        detail_resp = self.client.get(reverse("applications:detail", args=[app1.pk]))
+        self.assertEqual(detail_resp.status_code, 200)
+        self.assertContains(detail_resp, '<select name="document_type"')
+        self.assertContains(detail_resp, "Student ID Card")
+        self.assertContains(detail_resp, "ID Card")
